@@ -89,6 +89,34 @@ li small{color:var(--soft);font-weight:600;margin-left:8px}
 .cheer.right{left:calc(50% + 358px)}
 }
 @keyframes float{50%{transform:translateY(-8px)}}
+/* sky by time of day; these win over the light/dark theme */
+:root:root[data-time="morning"]{--bg:#fff6d6;--dot:#ffe7a6;--card:#fffdf6;--ink:#4a2b17;--soft:#8a6247;--line:#f3d9a4;--brown:#7a4424;color-scheme:light}
+:root:root[data-time="day"]{--bg:#ffedbd;--dot:#ffdc85;--card:#fffdf6;--ink:#4a2b17;--soft:#86592f;--line:#f0cf8a;--brown:#7a4424;color-scheme:light}
+:root:root[data-time="evening"]{--bg:#ffd3a8;--dot:#ffbd85;--card:#fff7ec;--ink:#4a2b17;--soft:#80472a;--line:#f2b27c;--brown:#7a4424;color-scheme:light}
+:root:root[data-time="night"]{--bg:#2a1a24;--dot:#3b2733;--card:#40291f;--ink:#ffeccb;--soft:#d9b48c;--line:#6b462f;--brown:#e0a06b;color-scheme:dark}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#sky>*{position:absolute;display:none}
+#sun{width:84px;height:84px;top:28px;left:5%;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 14px rgba(255,201,60,.3),0 0 0 30px rgba(255,201,60,.14)}
+:root[data-time="evening"] #sun{background:#f5851f;top:84px;box-shadow:0 0 0 14px rgba(245,133,31,.28),0 0 0 30px rgba(216,58,46,.12)}
+#moon{width:70px;height:70px;top:32px;left:6%;border-radius:50%;box-shadow:-18px 12px 0 0 #ffd873;transform:translate(14px,-8px)}
+#stars{inset:0;background:radial-gradient(#ffe9a8 1.6px,transparent 2.4px) 20px 30px/137px 151px,radial-gradient(#fff6dc 1px,transparent 1.8px) 80px 90px/89px 113px;animation:pulse 3s ease-in-out infinite}
+:root[data-time="morning"] #sun,:root[data-time="day"] #sun,:root[data-time="evening"] #sun,:root[data-time="night"] #moon,:root[data-time="night"] #stars{display:block}
+#corgi .cap{display:none}
+:root[data-time="night"] #corgi .cap{display:inline}
+/* digital clock */
+#clock{align-self:flex-end;width:150px;height:auto;flex:none}
+@media (max-width:600px){#sun,#moon{scale:.55;transform-origin:top left;top:14px;left:12px}:root[data-time="evening"] #sun{top:18px}}
+@media (min-width:1140px){#clock{position:fixed;width:184px;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right,0px))}}
+#clock .colon{animation:blink 2s steps(1) infinite}
+@keyframes blink{50%{opacity:.25}}
+/* sound wave around the mic */
+.microw{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.wave{display:flex;align-items:center;gap:5px;height:80px;visibility:hidden}
+.wave b{width:7px;height:8px;border-radius:9px;background:var(--orange);transition:height .09s linear}
+.wave b:nth-child(3n){background:var(--yellow)}
+.wave b:nth-child(3n+2){background:var(--red)}
+.listening .wave{visibility:visible}
+@media (max-width:460px){.wave b:nth-child(n+7){display:none}.microw{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -99,7 +127,19 @@ li small{color:var(--soft);font-weight:600;margin-left:8px}
   <div class="cheer right" style="top:70%;animation-delay:-4s"></div>
 </div>
 
+<div id="sky" aria-hidden="true"><div id="stars"></div><div id="sun"></div><div id="moon"></div></div>
+
 <main id="app">
+  <svg id="clock" viewBox="0 0 200 100" role="img" aria-label="Đồng hồ">
+    <rect x="62" y="1" width="76" height="14" rx="4" fill="#232020"/>
+    <rect x="2" y="9" width="196" height="88" rx="24" fill="#1b1918" stroke="#4a4442" stroke-width="2"/>
+    <rect x="15" y="21" width="170" height="64" rx="9" fill="#050404"/>
+    <text id="ampm" x="21" y="66" fill="#f4f6ff" style="font:700 14px var(--body)">AM</text>
+    <path d="M22 31h3l4-4v12l-4-4h-3z" fill="#f4f6ff"/>
+    <text x="170" y="34" fill="#f4f6ff" style="font:800 10px var(--body)">zz</text>
+    <g id="digits" fill="none" stroke="#f4f6ff" stroke-width="5" stroke-linecap="round"></g>
+    <g class="colon" fill="#f4f6ff"><circle cx="103" cy="44" r="3.5"/><circle cx="101" cy="63" r="3.5"/></g>
+  </svg>
   <h1>Time to <span>Speak!</span></h1>
   <p class="sub">Luyện nói để biến người hướng nội thành hướng ngoại</p>
 
@@ -110,7 +150,7 @@ li small{color:var(--soft);font-weight:600;margin-left:8px}
   </section>
 
   <div class="ask">
-    <svg id="corgi" viewBox="0 0 240 260" role="img" aria-label="Bé corgi tròn ủm đội đĩa cam trên đầu">
+    <svg id="corgi" viewBox="0 -22 240 282" role="img" aria-label="Bé corgi tròn ủm đội đĩa cam trên đầu">
       <g class="waves" fill="none" stroke="#f5851f" stroke-width="6" stroke-linecap="round"><path d="M22 116q-12 18 0 36M218 116q12 18 0 36M8 104q-18 30 0 60M232 104q18 30 0 60"/></g>
       <ellipse cx="120" cy="248" rx="86" ry="9" fill="#7a4424" opacity=".2"/>
       <g stroke="#7a4424" stroke-width="4" stroke-linejoin="round">
@@ -137,6 +177,7 @@ li small{color:var(--soft);font-weight:600;margin-left:8px}
         <g fill="#f79a1e" stroke="#7a4424" stroke-width="4"><circle cx="120" cy="60" r="21"/><circle cx="86" cy="62" r="25"/><circle cx="154" cy="62" r="25"/><circle cx="120" cy="30" r="25"/></g>
         <path d="M70 56q4-11 14-13M138 56q4-11 14-13M104 24q4-11 14-13" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/>
         <path d="M117 9q4-4 8 0" fill="none" stroke="#5c7d22" stroke-width="5" stroke-linecap="round"/>
+        <g class="cap" stroke="#7a4424" stroke-width="4" stroke-linejoin="round"><path d="M96 18Q108-20 140-16q34 6 36 44-18-24-32-12-22-12-48 2z" fill="#ffd54a"/><path d="M119-11q10 8 13 19M148-13q4 10 2 19" fill="none" stroke="#d83a2e" stroke-width="6"/><path d="M96 18q24-14 48-2" fill="none" stroke="#fffdf6" stroke-width="9" stroke-linecap="round"/><circle cx="176" cy="33" r="9" fill="#fffdf6"/></g>
         <rect x="30" y="85" width="180" height="9" rx="4.5" fill="#fffdf6" stroke="#7a4424" stroke-width="3.5"/>
       </g>
       <g class="hearts" fill="#d83a2e"><path d="M26 66c-18-12-14-28-4-28q4 0 4 6 0-6 4-6c10 0 14 16-4 28zM214 66c-14-10-11-22-3-22q3 0 3 5 0-5 3-5c8 0 11 12-3 22z"/></g>
@@ -154,7 +195,9 @@ li small{color:var(--soft);font-weight:600;margin-left:8px}
   </div>
 
   <div class="mic">
+    <div class="microw"><div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
     <button id="rec" aria-label="Bắt đầu ghi âm"></button>
+    <div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
     <div id="time">0:00</div>
     <div id="status" role="status">Bấm mic rồi trả lời bằng tiếng Anh nhé</div>
     <label><input type="checkbox" id="prepOn" checked> Cho mình 5 giây chuẩn bị</label>
@@ -389,6 +432,56 @@ function cheer(list){
 cheer(CHEERS);
 setInterval(() => { if (!on && !prep) cheer(CHEERS); }, 15000);
 
+/* clock and sky */
+const SEG = {0:"abcdef",1:"bc",2:"abged",3:"abgcd",4:"fgbc",5:"afgcd",6:"afgedc",7:"abc",8:"abcdefg",9:"abfgcd"};
+const LINE = {a:"M4 0H16",b:"M20 3V15",c:"M20 21V33",d:"M4 36H16",e:"M0 21V33",f:"M0 3V15",g:"M4 18H16"};
+let shown = "";
+function tickClock(){
+  const now = new Date(), h = now.getHours(), m = String(now.getMinutes()).padStart(2,"0");
+  document.documentElement.dataset.time = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 19 ? "evening" : "night";
+  const text = String(h % 12 || 12).padStart(2," ") + m, label = (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM");
+  if (label === shown) return;
+  shown = label;
+  $("ampm").textContent = h < 12 ? "AM" : "PM";
+  $("clock").setAttribute("aria-label", "Bây giờ là " + label);
+  $("digits").innerHTML = [...text].map((c, i) => c === " " ? "" : '<path transform="translate(' + [46,72,114,142][i] + ' 35) skewX(-6)" d="' + [...SEG[c]].map(k => LINE[k]).join("") + '"/>').join("");
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* sound wave: follows the real volume when we hold the microphone, otherwise follows the recognised words */
+let audioCtx = null, waveFrame = 0, kick = 0;
+function startWave(){
+  stopWave();
+  let analyser = null, data = null;
+  if (stream && stream.active && window.AudioContext) {
+    try {
+      audioCtx = new AudioContext(); audioCtx.resume();
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+      audioCtx.createMediaStreamSource(stream).connect(analyser);
+      data = new Uint8Array(analyser.fftSize);
+    } catch { analyser = null; }
+  }
+  const sides = [...document.querySelectorAll(".wave")].map(w => [...w.children]);
+  const draw = t => {
+    let level;
+    if (analyser) {
+      analyser.getByteTimeDomainData(data);
+      level = Math.min(1, Math.sqrt(data.reduce((sum, v) => sum + (v - 128) ** 2, 0) / data.length) / 30);
+    } else { level = .15 + kick; kick *= .95; }
+    sides.forEach((bars, side) => bars.forEach((bar, i) => {
+      const near = side ? i : bars.length - 1 - i;    // tallest next to the mic
+      bar.style.height = 8 + level * (68 - near * 5) * (.65 + .35 * Math.sin(t / 90 + i * 1.7)) + "px";
+    }));
+    waveFrame = requestAnimationFrame(draw);
+  };
+  waveFrame = requestAnimationFrame(draw);
+}
+function stopWave(){
+  cancelAnimationFrame(waveFrame);
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+}
+
 /* corgi moods */
 let napTimer = 0;
 function mood(m){ $("corgi").setAttribute("data-mood", m); }
@@ -424,13 +517,14 @@ function ui(listening){
   $("rec").innerHTML = listening ? STOP : MIC;
   $("rec").setAttribute("aria-label", listening ? "Dừng ghi âm" : "Bắt đầu ghi âm");
   clearInterval(timer);
+  listening ? startWave() : stopWave();
   if (listening) timer = setInterval(() => { seconds++; $("time").textContent = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0"); }, 1000);
 }
 function makeRecog(){
   const r = new SR();
   r.lang = "en-US"; r.continuous = true; r.interimResults = true;
   r.onresult = e => {
-    interim = "";
+    interim = ""; kick = .75;
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const text = e.results[i][0].transcript;
       if (e.results[i].isFinal) append(text); else interim += text;
@@ -465,6 +559,7 @@ async function start(){
     }
     return;
   }
+  stream = null;
   const keep = canRecord && $("keepAudio").checked;
   if (!SR && !keep) return status("Trình duyệt này không hỗ trợ. Bạn mở bằng Chrome hoặc Edge nhé.");
   reset();
@@ -536,8 +631,8 @@ if (inClaude) {
   window.claude.use("dictation").then(d => {
     dictation = d;
     if (!d) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
-    d.onPartial(({text}) => { if (!muted) $("interim").textContent = text; });
-    d.onFinal(({text}) => { if (!muted) append(text); });
+    d.onPartial(({text}) => { if (!muted) { $("interim").textContent = text; if (text) kick = .75; } });
+    d.onFinal(({text}) => { if (!muted) { append(text); kick = .75; } });
     d.onState(({state}) => {
       if (state !== "idle") return;
       if (prep) prep.cancel();
