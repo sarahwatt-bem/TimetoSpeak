@@ -823,10 +823,10 @@ $("save").onclick = async () => {
   const ok = persist(); renderHistory();
   status(!ok ? "Trình duyệt không cho lưu lại, câu này sẽ mất khi tải lại trang" : lost ? "Đã lưu chữ, nhưng không lưu được âm thanh" : clip ? "Đã lưu cả chữ và giọng nói" : "Đã lưu câu trả lời");
 };
+renderStreak();
 renderHistory();
 nextQuestion();
 choose(0);
-nextQuestion();
 </script>
 </body>
 </html>
