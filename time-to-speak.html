@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Time to Speak!</title>
+<meta name="claude:search" content="English speaking practice app with IELTS Speaking Part 1 style questions. Answer a random question, record an answer and see the words recognized as text. Cute yellow, orange, red and brown design with a corgi in an apple costume.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: one column; the corgi asks the question in a speech bubble, mic below, then what was heard */
+:root{--bg:#fff3d1;--dot:#ffe4a0;--card:#fffdf6;--ink:#4a2b17;--soft:#8a6247;--line:#f3d9a4;--yellow:#ffc93c;--orange:#f5851f;--red:#d83a2e;--red-d:#a8261d;--brown:#7a4424;--on:#fffaf0;
+--display:"Baloo 2","Nunito",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1a10;--dot:#3a2415;--card:#3b2517;--ink:#ffeccb;--soft:#d9b48c;--line:#66432a;--brown:#e0a06b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a1a10;--dot:#3a2415;--card:#3b2517;--ink:#ffeccb;--soft:#d9b48c;--line:#66432a;--brown:#e0a06b;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg) radial-gradient(var(--dot) 2.5px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:700px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font:800 clamp(2.2rem,9vw,3.4rem)/1.1 var(--display);margin:0;text-align:center;color:var(--red)}
+h1 span{color:var(--orange)}
+h2{font:700 1.15rem var(--display);margin:0;color:var(--brown)}
+.sub{text-align:center;margin:-12px 0 0;color:var(--soft);font-weight:600}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+button{font:800 .92rem var(--body);cursor:pointer;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px}
+button:hover{border-color:var(--orange)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+summary{cursor:pointer;font:700 1.05rem var(--display);color:var(--brown)}
+details.card{display:block}
+details[open] summary{margin-bottom:12px}
+.ask{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+.bubble{position:relative;background:var(--card);border:3px solid var(--orange);border-radius:26px;padding:18px 20px;min-width:0}
+.bubble::before{content:"";position:absolute;left:-11px;top:50%;width:18px;height:18px;background:var(--card);border:solid var(--orange);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
+.topic{font-weight:800;color:var(--orange);font-size:.85rem}
+.q{font:700 1.5rem/1.3 var(--display);margin:2px 0 12px;text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:520px){.ask{grid-template-columns:1fr;justify-items:center}.bubble{width:100%}.bubble::before{left:50%;top:-11px;transform:translateX(-50%) rotate(135deg)}}
+#corgi{width:170px;height:auto;display:block}
+#corgi .ear{transform-box:fill-box;transform-origin:50% 90%}
+#corgi .waves{opacity:0}
+.listening #corgi .ear{animation:wiggle 1.1s ease-in-out infinite}
+.listening #corgi .waves{opacity:1;animation:pulse 1s ease-in-out infinite}
+@keyframes wiggle{50%{transform:rotate(7deg)}}
+@keyframes pulse{50%{opacity:.25}}
+.mic{display:flex;flex-direction:column;align-items:center;gap:6px}
+#rec{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid var(--yellow);color:var(--on);display:grid;place-items:center;padding:0;box-shadow:0 6px 0 var(--red-d)}
+#rec:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-d)}
+.listening #rec{animation:ring 1.4s ease-out infinite}
+@keyframes ring{0%{outline:0 solid rgba(245,133,31,.7)}100%{outline:18px solid rgba(245,133,31,0)}}
+#time{font:800 1.5rem var(--display);font-variant-numeric:tabular-nums}
+#status{color:var(--soft);font-weight:600;text-align:center;min-height:1.5em}
+textarea{width:100%;min-height:130px;resize:vertical;border:2px dashed var(--line);border-radius:18px;padding:12px 14px;background:transparent;color:var(--ink);font:400 1.05rem/1.6 var(--body)}
+#interim{color:var(--soft);font-style:italic;min-height:0}
+audio{width:100%}
+label{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--soft);font-weight:600}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+li{border-top:2px dashed var(--line);padding-top:10px;overflow-wrap:anywhere}
+li b{font-family:var(--display);font-size:1.05rem}
+li p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<main id="app">
+  <h1>Time to <span>Speak!</span></h1>
+  <p class="sub">Luyện nói để biến người hướng nội thành hướng ngoại</p>
+
+  <div class="ask">
+    <svg id="corgi" viewBox="0 0 240 250" role="img" aria-label="Bé corgi mặc trang phục quả táo">
+      <g class="waves" fill="none" stroke="#f5851f" stroke-width="6" stroke-linecap="round"><path d="M22 62q-12 18 0 36M218 62q12 18 0 36M8 50q-18 30 0 60M232 50q18 30 0 60"/></g>
+      <ellipse cx="120" cy="238" rx="72" ry="9" fill="#7a4424" opacity=".18"/>
+      <g fill="#fff8ea" stroke="#7a4424" stroke-width="4"><ellipse cx="92" cy="226" rx="20" ry="13"/><ellipse cx="148" cy="226" rx="20" ry="13"/></g>
+      <path d="M120 136C90 118 38 132 42 176c3 34 36 58 58 52q20-7 40 0c22 6 55-18 58-52 4-44-48-58-78-40z" fill="#d83a2e" stroke="#7a4424" stroke-width="4"/>
+      <path d="M62 160q-9 17 0 34" fill="none" stroke="#ff8a75" stroke-width="7" stroke-linecap="round"/>
+      <g fill="#f29a3a" stroke="#7a4424" stroke-width="4">
+        <ellipse cx="46" cy="173" rx="13" ry="21" transform="rotate(35 46 173)"/><ellipse cx="194" cy="173" rx="13" ry="21" transform="rotate(-35 194 173)"/>
+      </g>
+      <g stroke="#7a4424" stroke-width="4" stroke-linejoin="round">
+        <g class="ear"><path d="M66 84Q34 24 46 14q14-4 62 38z" fill="#f29a3a"/><path d="M66 68Q50 36 54 28q9 0 34 24z" fill="#ffb7a5" stroke="none"/></g>
+        <g class="ear"><path d="M174 84q32-60 20-70-14-4-62 38z" fill="#f29a3a"/><path d="M174 68q16-32 12-40-9 0-34 24z" fill="#ffb7a5" stroke="none"/></g>
+        <path d="M120 44c46 0 70 34 68 68-2 32-32 48-68 48s-66-16-68-48c-2-34 22-68 68-68z" fill="#f29a3a"/>
+      </g>
+      <path d="M120 58c7 0 9 26 14 40 24 6 38 16 36 30-3 20-26 29-50 29s-47-9-50-29c-2-14 12-24 36-30 5-14 7-40 14-40z" fill="#fff8ea"/>
+      <g fill="#3a2112"><circle cx="91" cy="100" r="9"/><circle cx="149" cy="100" r="9"/><path d="M108 116q12-7 24 0-2 12-12 14-10-2-12-14z"/></g>
+      <g fill="#fff"><circle cx="94" cy="97" r="3"/><circle cx="152" cy="97" r="3"/></g>
+      <path d="M109 140q11 24 22 0z" fill="#ff7b72" stroke="#7a4424" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M100 135q10 9 20-4 10 13 20 4" fill="none" stroke="#3a2112" stroke-width="3.5" stroke-linecap="round"/>
+      <g fill="#ff8f7a" opacity=".6"><ellipse cx="73" cy="122" rx="10" ry="6"/><ellipse cx="167" cy="122" rx="10" ry="6"/></g>
+      <path d="M84 56q10-20 36-12 26-8 36 12-18-6-36 3-18-9-36-3z" fill="#d83a2e" stroke="#7a4424" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M120 46q-2-18 8-28" fill="none" stroke="#7a4424" stroke-width="7" stroke-linecap="round"/>
+      <path d="M126 28q18-22 40-10-16 24-40 10z" fill="#8fbf3f" stroke="#7a4424" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <div class="bubble">
+      <p class="q" id="question" lang="en"></p>
+      <div class="row">
+        <button id="listen">🔊 Nghe câu hỏi</button>
+        <button id="next">Câu khác →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mic">
+    <button id="rec" aria-label="Bắt đầu ghi âm"></button>
+    <div id="time">0:00</div>
+    <div id="status" role="status">Bấm mic rồi trả lời bằng tiếng Anh nhé</div>
+  </div>
+
+  <section class="card">
+    <h2>Bạn vừa nói</h2>
+    <textarea id="transcript" lang="en" placeholder="Lời bạn nói sẽ hiện ở đây…" aria-label="Nội dung nhận diện được"></textarea>
+    <div id="interim" lang="en"></div>
+    <audio id="player" controls hidden></audio>
+    <div class="row">
+      <button id="save">Lưu câu trả lời</button>
+      <button id="clear">Xoá để nói lại</button>
+      <button id="download" hidden>Tải file ghi âm</button>
+      <span id="count" class="topic"></span>
+    </div>
+    <label id="audioOpt" hidden><input type="checkbox" id="keepAudio" checked> Lưu âm thanh để nghe lại (tắt nếu điện thoại không hiện chữ)</label>
+  </section>
+
+  <details class="card">
+    <summary>Câu trả lời đã lưu (<span id="n">0</span>)</summary>
+    <ol id="history"></ol>
+  </details>
+</main>
+
+<script>
+const QUESTIONS = [
+"If you had to describe yourself using an unusual word, what would it be and why?",
+"Do you think people often misunderstand your personality?",
+"Are you more comfortable being different from others or fitting in with a group?",
+"What is something about yourself that you hope will never change?",
+"If you could disappear from your daily routine for 24 hours, how would you spend that time?",
+"Do you prefer having a predictable routine or experiencing something unexpected every day?",
+"What is one small thing that can instantly improve your mood?",
+"Do you think people today are too obsessed with being productive?",
+"If you could live in any fictional world for a month, where would you go?",
+"If your life were a book, what would its current chapter be called?",
+"If you could master one skill overnight, what would you choose?",
+"Would you rather be able to read people's minds or see ten years into the future?",
+"Do you think being intelligent is more important than being confident?",
+"Is it better to be remembered by many people or deeply appreciated by a few?",
+"Do you believe that people can genuinely change their personalities?",
+"What do you think is something that society considers important but actually isn't?",
+"Is there a particular smell that reminds you of a specific memory?",
+"Would you rather revisit one beautiful moment from your past or experience an unknown moment in your future?",
+"Do you ever enjoy being alone even when you have the opportunity to socialize?",
+"What is something ordinary that you find strangely fascinating?",
+"If your friends had to describe you in three words, what would they say?",
+"Do you think being a little eccentric makes someone more interesting?",
+"Are you the same person when you're alone and when you're around other people?",
+"Have you ever been misunderstood because of your personality?",
+"Do you think people should change certain aspects of their personality to fit in with society?",
+"What is something you enjoy doing that other people might find unusual?",
+"Do you prefer spending your weekends alone or with other people?",
+"Is there a particular place where you feel you can truly be yourself?",
+"Do you have any habits that you find difficult to explain to others?",
+"Would you rather have an exciting lifestyle or a peaceful one?",
+"Do you think being different from others is an advantage or a disadvantage?",
+"How do you usually react when someone disagrees with your opinions?",
+"Do you tend to overthink small things?",
+"Is there anything about modern society that you find difficult to understand?",
+"Do you think people care too much about what others think of them?",
+"Have you ever done something completely out of character?",
+"If you could spend an entire day without any responsibilities, what would you do?",
+"Is there a fictional character whose personality you can relate to?",
+"Would you like to live in a completely different country for a few years?",
+"If you could give your younger self one piece of advice, what would it be?",
+"Do you prefer reading books in physical or digital format?",
+"Have you ever read a book that completely changed your perspective on something?",
+"Do you prefer exploring popular tourist attractions or discovering hidden places?",
+"What kind of place would you never get tired of visiting?",
+"Do you enjoy trying food from different cultures?",
+"Is there a particular food that reminds you of your childhood?",
+"Do you think people have become too dependent on technology?",
+"Is there any technology you wish had never been invented?",
+"Do you usually buy things because you need them or because they catch your attention?",
+"Has your shopping behaviour changed as you have grown older?",
+"Do you learn better independently or in a classroom?",
+"Is there anything you wish schools had taught you?",
+"Are you good at managing your time?",
+"If you could remove one daily responsibility from your life, what would it be?",
+"Do you think having a few close friends is better than having a large social circle?",
+"How do you usually maintain friendships with people you rarely meet?",
+"Do you think having more money necessarily makes people happier?",
+"Would you rather spend money on experiences or material possessions?",
+"Do you think individuals can make a meaningful difference in protecting the environment?",
+"What is one thing about your hometown that you think should be improved?",
+"If money were no longer a concern, how would you choose to spend your time?",
+"What's something that most people consider normal but you personally find strange?",
+"Do you think it's possible to truly understand another person?",
+"What's a small thing that can instantly make your day better?",
+"Would you rather be remembered as an intelligent person or a kind person?",
+"Have you ever changed your mind about something you once strongly believed in?",
+"If you could have dinner with a fictional character, who would you choose?",
+"What do you think people misunderstand most about your generation?",
+"Is it better to be realistic or idealistic when making important life decisions?",
+"What's something you wish you had started doing earlier in life?",
+"If you had to live in a different historical period, which one would you choose?",
+"Do you think social media makes people more connected or more lonely?",
+"What's one experience you believe everyone should have at least once?",
+"If you could remove one fear from your mind, what would it be?",
+"Would you rather have a predictable life with little stress or an unpredictable life full of adventures?",
+"What makes someone genuinely attractive beyond their physical appearance?",
+"If you could write a book about your life, what would its title be?",
+"Do you think people are becoming less patient nowadays?",
+"If you could see one moment from your future, would you want to know what happens?",
+"Do you think being misunderstood is sometimes better than being understood by everyone?",
+"What is something you would never compromise on, even if it meant losing an opportunity?",
+"If you were given the chance to start your life over in another country, would you take it?",
+"Why do you think some people are afraid of being alone?",
+"Would you rather be exceptionally talented at one thing or reasonably good at many things?",
+"Do you believe that first impressions are usually accurate?",
+"What's a social expectation that you personally disagree with?",
+"If you could erase one invention from human history, what would it be?",
+"Do you think people fall in love with someone for who they are or for how that person makes them feel?",
+"What does having a successful life mean to you?",
+"If you could spend a year learning anything without worrying about your future career, what would you study?",
+"Do you think travelling can genuinely change someone's personality?",
+"What's something that money can buy but people often underestimate its value?",
+"Would you rather be surrounded by people who challenge your opinions or people who always support you?",
+"Do you think nostalgia prevents people from fully enjoying the present?",
+"If you could introduce one aspect of another country's culture into your own, what would it be?",
+"What kind of person do you find difficult to get along with?",
+"Do you think ambition can sometimes become a burden rather than a motivation?",
+"If your life were a novel, what kind of ending would you want it to have?",
+"If everyone could hear your thoughts for one day, what aspect of your personality would surprise them the most?",
+"Do you think a person can be genuinely happy while knowing very little about the world?",
+"If you had to choose between being admired by thousands of people and deeply understood by just one person, which would you prefer?",
+"What is something you believe today that your younger self would strongly disagree with?",
+"If you could ask humanity one question and receive an absolutely honest answer, what would you ask?",
+"Do you think people are more afraid of failure or of discovering that they are not as talented as they imagined?",
+"If you were completely anonymous, would you behave differently from how you normally do?",
+"Can a person be too independent? At what point does independence become isolation?",
+"If you could preserve only five memories for the rest of your life, which kinds of memories would you choose?",
+"Do you think having too many choices makes people less satisfied with their lives?",
+"If someone achieved everything they had ever dreamed of, what do you think would motivate them afterwards?",
+"Would you rather know the uncomfortable truth about everything or live comfortably with a few illusions?",
+"What do you think reveals more about someone's character: how they treat people who can benefit them or people who cannot?",
+"If you could observe one ordinary day in the life of any person in the world, whose life would you choose?",
+"Do you think people sometimes create problems for themselves because they are uncomfortable with having nothing to worry about?",
+"If you had the opportunity to become an expert in a completely unrelated field, what would fascinate you enough to pursue it?",
+"Is it possible to outgrow someone you once considered essential to your life without either person doing anything wrong?",
+"If society stopped judging people based on their careers, education and financial status, what do you think people would value instead?",
+"Do you think having a strong sense of identity makes people more confident or less open to change?",
+"Imagine that you meet yourself from ten years in the future. What is the first question you would ask?",
+"What is something you enjoy doing when nobody is around?",
+"Would you rather live in a busy city or a quiet town?",
+"What does your ideal Sunday look like?",
+"Is there a particular time of day when you feel most productive?",
+"What is one habit you'd like to develop this year?",
+"Do you prefer having a detailed plan or figuring things out as you go?",
+"What is the most memorable compliment you've ever received?",
+"Have you ever had a completely unexpected but wonderful experience?",
+"What is something you used to dislike but have grown to enjoy?",
+"What is one place you've visited that you would love to return to?",
+"Have you ever met someone who changed the way you look at life?",
+"What is a childhood memory that still makes you smile?",
+"What makes someone easy to talk to?",
+"Do you prefer having deep conversations or making jokes with your friends?",
+"Have you ever become friends with someone you initially disliked?",
+"What is one quality you value most in a friendship?",
+"Do you find it easy to express your feelings?",
+"What kind of people make you feel comfortable around them?",
+"If you could learn to play any musical instrument, what would you choose?",
+"What kind of fictional world would you love to visit?",
+"Do you prefer movies with happy endings or unexpected endings?",
+"If you could open a small business just for fun, what would it be?",
+"What is something you could talk about for hours without getting bored?",
+"Have you ever been inspired by a character in a book or movie?",
+"What is something you'd like to experience before turning 30?",
+"If you could work remotely from anywhere in the world, where would you go?",
+"What is one skill you think everyone should learn?",
+"Would you rather have a job you love or a job that pays extremely well?",
+"What would you do if you had an entire month with no work or school?",
+"What kind of person do you hope to become in the next five years?"
+];
+const $ = id => document.getElementById(id);
+const MIC = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const STOP = '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+$("rec").innerHTML = MIC;
+
+let current = null, on = false, busy = false, timer = 0, seconds = 0;
+let dictation = null, recog = null, recorder = null, stream = null, blob = null, url = null, interim = "";
+const inClaude = !!(window.claude && window.claude.use);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canRecord = !inClaude && !!(navigator.mediaDevices && window.MediaRecorder);
+
+const status = t => $("status").textContent = t;
+const words = () => { const n = $("transcript").value.trim().split(/\s+/).filter(Boolean).length; $("count").textContent = n ? n + " từ" : ""; };
+const append = t => { const box = $("transcript"); t = t.trim(); if (t) box.value = (box.value.trim() + " " + t).trim(); words(); };
+$("transcript").addEventListener("input", words);
+
+/* questions */
+let bag = [];
+function nextQuestion(){
+  if (!bag.length) {
+    bag = QUESTIONS.filter(q => q !== current);
+  }
+  current = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+  $("question").textContent = current;
+  reset();
+}
+function reset(){
+  $("transcript").value = ""; $("interim").textContent = ""; interim = ""; words();
+  blob = null; if (url) URL.revokeObjectURL(url); url = null;
+  $("player").hidden = true; $("player").removeAttribute("src"); $("download").hidden = true;
+  seconds = 0; $("time").textContent = "0:00";
+}
+$("next").onclick = async () => { if (busy) return; if (on) await stop(); nextQuestion(); };
+$("clear").onclick = async () => { if (busy) return; if (on) await stop(); reset(); };
+$("listen").onclick = () => {
+  if (!window.speechSynthesis) return status("Trình duyệt này không đọc được câu hỏi");
+  if (on) return status("Dừng ghi âm rồi nghe lại câu hỏi nhé");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(current); u.lang = "en-GB"; u.rate = .92;
+  speechSynthesis.speak(u);
+};
+
+/* recording */
+function ui(listening){
+  on = listening;
+  $("app").classList.toggle("listening", listening);
+  $("rec").innerHTML = listening ? STOP : MIC;
+  $("rec").setAttribute("aria-label", listening ? "Dừng ghi âm" : "Bắt đầu ghi âm");
+  clearInterval(timer);
+  if (listening) timer = setInterval(() => { seconds++; $("time").textContent = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0"); }, 1000);
+}
+function makeRecog(){
+  const r = new SR();
+  r.lang = "en-US"; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const text = e.results[i][0].transcript;
+      if (e.results[i].isFinal) append(text); else interim += text;
+    }
+    $("interim").textContent = interim;
+  };
+  r.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    r.dead = true;
+    status(e.error === "network" ? "Nhận diện giọng nói cần mạng internet (nên dùng Chrome hoặc Edge)"
+      : e.error === "not-allowed" || e.error === "service-not-allowed" ? "Trình duyệt đang chặn nhận diện giọng nói"
+      : "Không nhận diện được giọng nói, bạn thử lại nhé");
+  };
+  r.onend = () => { if (on && recog === r && !r.dead) { try { r.start(); } catch {} } else r.done && r.done(); };
+  return r;
+}
+async function start(){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (inClaude) {
+    if (!dictation) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
+    reset();
+    const p = dictation.start({language: "en-US"});   // must run straight from the click
+    status("Đang mở mic…");
+    try { await p; } catch (e) {
+      status(e.code === "not_granted" ? "Bạn chưa cho phép dùng mic. Bật lại trong menu Permissions." : "Chưa mở được mic, bạn thử lại nhé");
+    }
+    return;
+  }
+  const keep = canRecord && $("keepAudio").checked;
+  if (!SR && !keep) return status("Trình duyệt này không hỗ trợ. Bạn mở bằng Chrome hoặc Edge nhé.");
+  reset();
+  if (keep) {
+    status("Đang mở mic…");
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+    catch { return status("Chưa dùng được mic. Hãy cho phép quyền micro trong trình duyệt rồi thử lại."); }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      blob = new Blob(chunks, {type: recorder.mimeType});
+      url = URL.createObjectURL(blob);
+      $("player").src = url; $("player").hidden = false; $("download").hidden = false;
+      stream.getTracks().forEach(t => t.stop());
+      recorder.done && recorder.done();
+    };
+    recorder.start();
+  }
+  ui(true);
+  status(SR ? "Đang nghe… bấm nút vuông khi nói xong" : "Đang ghi âm. Trình duyệt này không chuyển được thành chữ.");
+  recog = null;
+  if (SR) { recog = makeRecog(); try { recog.start(); } catch { status("Không bật được nhận diện giọng nói"); } }
+}
+async function stop(){
+  if (inClaude) { await dictation.stop(); return; }
+  ui(false);
+  const waits = [], r = recog, m = recorder;
+  if (r && !r.dead) waits.push(new Promise(res => { r.done = res; r.stop(); setTimeout(res, 2500); }));
+  if (m && m.state !== "inactive") waits.push(new Promise(res => { m.done = res; m.stop(); }));
+  await Promise.all(waits);
+  if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
+  if (r) r.onresult = null;
+  recog = null; recorder = null;
+  if (!r || !r.dead) status($("transcript").value ? "Xong rồi! Đọc lại xem máy nghe đúng chưa nhé" : "Chưa nghe được chữ nào, bạn thử nói to hơn nhé");
+}
+$("rec").onclick = async () => {
+  if (busy) return;
+  busy = true;
+  try { on ? await stop() : await start(); } finally { busy = false; }
+};
+$("download").onclick = () => {
+  if (!url) return;
+  const a = document.createElement("a");
+  a.href = url; a.download = "time-to-speak." + (blob.type.includes("mp4") ? "m4a" : "webm"); a.click();
+};
+
+if (inClaude) {
+  window.claude.use("dictation").then(d => {
+    dictation = d;
+    if (!d) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
+    d.onPartial(({text}) => $("interim").textContent = text);
+    d.onFinal(({text}) => append(text));
+    d.onState(({state}) => {
+      if (state === "listening") { ui(true); status("Đang nghe… bấm nút vuông khi nói xong"); }
+      else if (state === "idle" && on) { ui(false); $("interim").textContent = ""; status("Xong rồi! Đọc lại xem máy nghe đúng chưa nhé"); }
+    });
+  });
+} else if (canRecord && SR) $("audioOpt").hidden = false;
+
+/* saved answers (stays in this browser) */
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("tts-answers")) || []; } catch {}
+const persist = () => { try { localStorage.setItem("tts-answers", JSON.stringify(saved)); } catch {} };
+function renderHistory(){
+  $("n").textContent = saved.length;
+  $("history").replaceChildren(...saved.map((s, i) => {
+    const li = document.createElement("li");
+    const q = document.createElement("b"); q.textContent = s.q;
+    const a = document.createElement("p"); a.textContent = s.a;
+    const del = document.createElement("button"); del.textContent = "Xoá";
+    del.onclick = () => { saved.splice(i, 1); persist(); renderHistory(); };
+    li.append(q, a, del); return li;
+  }));
+}
+$("save").onclick = () => {
+  const a = $("transcript").value.trim();
+  if (on) return status("Bấm dừng trước rồi lưu nhé");
+  if (!a) return status("Chưa có gì để lưu");
+  saved.unshift({q: current, a}); persist(); renderHistory();
+  status("Đã lưu câu trả lời");
+};
+renderHistory();
+nextQuestion();
+</script>
+</body>
+</html>
