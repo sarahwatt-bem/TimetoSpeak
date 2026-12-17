@@ -9,7 +9,7 @@
 <title>Time to Speak!</title>
 <meta name="claude:search" content="English speaking practice app with IELTS Speaking Part 1 style questions. Answer a random question, record an answer and see the words recognized as text. Cute yellow, orange, red and brown design with a chubby corgi balancing a plate of oranges.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
 /* Layout: one column; the corgi asks the question in a speech bubble, mic below, then what was heard */
 :root{--bg:#fff3d1;--dot:#ffe4a0;--card:#fffdf6;--ink:#4a2b17;--soft:#8a6247;--line:#f3d9a4;--yellow:#ffc93c;--orange:#f5851f;--red:#d83a2e;--red-d:#a8261d;--brown:#7a4424;--on:#fffaf0;
@@ -82,8 +82,22 @@ li p{margin:4px 0}
 #rec .num{font:800 2.4rem var(--display)}
 li audio{margin:6px 0}
 li small{color:var(--soft);font-weight:600;margin-left:8px}
+.cheer{display:none}
+@media (min-width:1140px){
+.cheer{display:grid;place-items:center;position:fixed;width:196px;height:147px;padding:4px 16px 36px;text-align:center;color:#4a2b17;font:700 1.15rem/1.25 "Pixelify Sans",var(--body);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2028%2021%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cpath%20fill%3D%22%23fffdf6%22%20d%3D%22M2%201H26V2H27V15H26V16H8V17H7V18H6V19H5V20H5V16H2V15H1V2H2Z%22/%3E%3Cpath%20fill%3D%22%237a4424%22%20d%3D%22M2%200h24v1H2zM1%201h1v1H1zM26%201h1v1h-1zM0%202h1v13H0zM27%202h1v13h-1zM1%2015h1v1H1zM26%2015h1v1h-1zM2%2016h2v1H2zM7%2016h19v1H7zM4%2016h1v5H4zM5%2020h1v1H5zM6%2019h1v1H6zM7%2018h1v1H7zM8%2017h1v1H8z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;animation:float 5s ease-in-out infinite;pointer-events:none}
+.cheer.left{right:calc(50% + 358px);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2028%2021%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%20transform%3D%22translate%2828%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22%23fffdf6%22%20d%3D%22M2%201H26V2H27V15H26V16H8V17H7V18H6V19H5V20H5V16H2V15H1V2H2Z%22/%3E%3Cpath%20fill%3D%22%237a4424%22%20d%3D%22M2%200h24v1H2zM1%201h1v1H1zM26%201h1v1h-1zM0%202h1v13H0zM27%202h1v13h-1zM1%2015h1v1H1zM26%2015h1v1h-1zM2%2016h2v1H2zM7%2016h19v1H7zM4%2016h1v5H4zM5%2020h1v1H5zM6%2019h1v1H6zM7%2018h1v1H7zM8%2017h1v1H8z%22/%3E%3C/g%3E%3C/svg%3E")}
+.cheer.right{left:calc(50% + 358px)}
+}
+@keyframes float{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+
+<div aria-hidden="true">
+  <div class="cheer left" style="top:18%"></div>
+  <div class="cheer right" style="top:30%;animation-delay:-1.5s"></div>
+  <div class="cheer left" style="top:58%;animation-delay:-3s"></div>
+  <div class="cheer right" style="top:70%;animation-delay:-4s"></div>
+</div>
 
 <main id="app">
   <h1>Time to <span>Speak!</span></h1>
@@ -365,6 +379,16 @@ $("listen").onclick = () => {
   speechSynthesis.speak(u);
 };
 
+/* cheering bubbles on both sides */
+const CHEERS = ["You can do it!","Take your time.","Mistakes are OK!","Just keep talking!","Your voice matters.","One step at a time.","Be brave, speak up!","Progress, not perfection.","I'm listening!","Smile and speak!","You're getting better!","Say it your way.","Breathe, then begin.","Every word counts."];
+const PRAISE = ["Well done!","Great job!","You did it!","So proud of you!","Awesome!","Keep it up!","Brilliant!","That was brave!"];
+function cheer(list){
+  const pool = [...list];
+  document.querySelectorAll(".cheer").forEach(el => el.textContent = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+}
+cheer(CHEERS);
+setInterval(() => { if (!on && !prep) cheer(CHEERS); }, 15000);
+
 /* corgi moods */
 let napTimer = 0;
 function mood(m){ $("corgi").setAttribute("data-mood", m); }
@@ -493,6 +517,7 @@ function finishAnswer(recognising){
   try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
   renderStreak();
   mood("happy");
+  cheer(PRAISE);
   status(first ? "Giỏi quá! Hôm nay bạn đã giữ được chuỗi " + streakLength() + " ngày" : "Giỏi quá! Đọc lại xem máy nghe đúng chưa nhé");
 }
 $("rec").onclick = () => {
