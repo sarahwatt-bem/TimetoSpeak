@@ -7,7 +7,7 @@
 </head>
 <body>
 <title>Time to Speak!</title>
-<meta name="claude:search" content="English speaking practice app with IELTS Speaking Part 1 style questions. Answer a random question, record an answer and see the words recognized as text. Cute yellow, orange, red and brown design with a corgi in an apple costume.">
+<meta name="claude:search" content="English speaking practice app with IELTS Speaking Part 1 style questions. Answer a random question, record an answer and see the words recognized as text. Cute yellow, orange, red and brown design with a chubby corgi balancing a plate of oranges.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&display=swap">
 <style>
@@ -31,17 +31,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 summary{cursor:pointer;font:700 1.05rem var(--display);color:var(--brown)}
 details.card{display:block}
 details[open] summary{margin-bottom:12px}
-.ask{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+.ask{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center}
 .bubble{position:relative;background:var(--card);border:3px solid var(--orange);border-radius:26px;padding:18px 20px;min-width:0}
 .bubble::before{content:"";position:absolute;left:-11px;top:50%;width:18px;height:18px;background:var(--card);border:solid var(--orange);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
 .topic{font-weight:800;color:var(--orange);font-size:.85rem}
 .q{font:700 1.5rem/1.3 var(--display);margin:2px 0 12px;text-wrap:balance}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (max-width:520px){.ask{grid-template-columns:1fr;justify-items:center}.bubble{width:100%}.bubble::before{left:50%;top:-11px;transform:translateX(-50%) rotate(135deg)}}
-#corgi{width:170px;height:auto;display:block}
-#corgi .ear{transform-box:fill-box;transform-origin:50% 90%}
+#corgi{width:200px;height:auto;display:block}
+#corgi .ear,#corgi .fruit{transform-box:fill-box;transform-origin:50% 90%}
+#corgi[data-mood="sleep"] .tongue,#corgi[data-mood="oops"] .tongue{display:none}
 #corgi .waves{opacity:0}
 .listening #corgi .ear{animation:wiggle 1.1s ease-in-out infinite}
+.listening #corgi .fruit{animation:sway 1.4s ease-in-out infinite}
+@keyframes sway{25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
 .listening #corgi .waves{opacity:1;animation:pulse 1s ease-in-out infinite}
 @keyframes wiggle{50%{transform:rotate(7deg)}}
 @keyframes pulse{50%{opacity:.25}}
@@ -60,6 +63,25 @@ ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12p
 li{border-top:2px dashed var(--line);padding-top:10px;overflow-wrap:anywhere}
 li b{font-family:var(--display);font-size:1.05rem}
 li p{margin:4px 0}
+#corgi .eyes-happy,#corgi .eyes-sleep,#corgi .hearts,#corgi .zzz,#corgi .think,#corgi .sweat{display:none}
+#corgi text{font:800 30px var(--display)}
+#corgi[data-mood="happy"] .eyes-open,#corgi[data-mood="sleep"] .eyes-open{display:none}
+#corgi[data-mood="happy"] :is(.eyes-happy,.hearts),#corgi[data-mood="sleep"] :is(.eyes-sleep,.zzz),#corgi[data-mood="think"] .think,#corgi[data-mood="oops"] .sweat{display:inline}
+#corgi[data-mood="happy"]{animation:jump .6s ease-in-out 3}
+#corgi[data-mood="sleep"]{animation:breathe 3s ease-in-out infinite}
+#corgi[data-mood="think"]{animation:tilt 1.6s ease-in-out infinite}
+@keyframes jump{40%{transform:translateY(-18px)}}
+@keyframes breathe{50%{transform:translateY(5px)}}
+@keyframes tilt{50%{transform:rotate(-6deg)}}
+.streak{align-items:center;text-align:center}
+.streak strong{font:800 1.3rem var(--display);color:var(--red)}
+.week{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.week div{width:38px;font-size:.75rem;font-weight:800;color:var(--soft)}
+.week i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 2px;border-radius:50%;border:2px dashed var(--line);font-style:normal;font-size:1.1rem}
+.week .done i{background:var(--yellow);border:2px solid var(--orange)}
+#rec .num{font:800 2.4rem var(--display)}
+li audio{margin:6px 0}
+li small{color:var(--soft);font-weight:600;margin-left:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -67,30 +89,46 @@ li p{margin:4px 0}
   <h1>Time to <span>Speak!</span></h1>
   <p class="sub">Luyện nói để biến người hướng nội thành hướng ngoại</p>
 
+  <section class="card streak" aria-label="Chuỗi ngày luyện tập">
+    <strong id="streak"></strong>
+    <div class="week" id="week"></div>
+    <div class="sub" id="totals" style="margin:0"></div>
+  </section>
+
   <div class="ask">
-    <svg id="corgi" viewBox="0 0 240 250" role="img" aria-label="Bé corgi mặc trang phục quả táo">
-      <g class="waves" fill="none" stroke="#f5851f" stroke-width="6" stroke-linecap="round"><path d="M22 62q-12 18 0 36M218 62q12 18 0 36M8 50q-18 30 0 60M232 50q18 30 0 60"/></g>
-      <ellipse cx="120" cy="238" rx="72" ry="9" fill="#7a4424" opacity=".18"/>
-      <g fill="#fff8ea" stroke="#7a4424" stroke-width="4"><ellipse cx="92" cy="226" rx="20" ry="13"/><ellipse cx="148" cy="226" rx="20" ry="13"/></g>
-      <path d="M120 136C90 118 38 132 42 176c3 34 36 58 58 52q20-7 40 0c22 6 55-18 58-52 4-44-48-58-78-40z" fill="#d83a2e" stroke="#7a4424" stroke-width="4"/>
-      <path d="M62 160q-9 17 0 34" fill="none" stroke="#ff8a75" stroke-width="7" stroke-linecap="round"/>
-      <g fill="#f29a3a" stroke="#7a4424" stroke-width="4">
-        <ellipse cx="46" cy="173" rx="13" ry="21" transform="rotate(35 46 173)"/><ellipse cx="194" cy="173" rx="13" ry="21" transform="rotate(-35 194 173)"/>
-      </g>
+    <svg id="corgi" viewBox="0 0 240 260" role="img" aria-label="Bé corgi tròn ủm đội đĩa cam trên đầu">
+      <g class="waves" fill="none" stroke="#f5851f" stroke-width="6" stroke-linecap="round"><path d="M22 116q-12 18 0 36M218 116q12 18 0 36M8 104q-18 30 0 60M232 104q18 30 0 60"/></g>
+      <ellipse cx="120" cy="248" rx="86" ry="9" fill="#7a4424" opacity=".2"/>
       <g stroke="#7a4424" stroke-width="4" stroke-linejoin="round">
-        <g class="ear"><path d="M66 84Q34 24 46 14q14-4 62 38z" fill="#f29a3a"/><path d="M66 68Q50 36 54 28q9 0 34 24z" fill="#ffb7a5" stroke="none"/></g>
-        <g class="ear"><path d="M174 84q32-60 20-70-14-4-62 38z" fill="#f29a3a"/><path d="M174 68q16-32 12-40-9 0-34 24z" fill="#ffb7a5" stroke="none"/></g>
-        <path d="M120 44c46 0 70 34 68 68-2 32-32 48-68 48s-66-16-68-48c-2-34 22-68 68-68z" fill="#f29a3a"/>
+        <path d="M58 152C36 170 30 206 46 228q18 18 74 16 56 2 74-16c16-22 10-58-12-76z" fill="#cf8a48"/>
+        <g class="ear"><path d="M56 112Q26 92 28 100q0 24 24 40z" fill="#c27a3c"/></g>
+        <g class="ear"><path d="M184 112q30-20 28-12 0 24-24 40z" fill="#c27a3c"/></g>
+        <path d="M120 80c50 0 74 24 76 58 1 20 10 24 4 42-10 28-44 40-80 40s-70-12-80-40c-6-18 3-22 4-42 2-34 26-58 76-58z" fill="#dc9a55"/>
       </g>
-      <path d="M120 58c7 0 9 26 14 40 24 6 38 16 36 30-3 20-26 29-50 29s-47-9-50-29c-2-14 12-24 36-30 5-14 7-40 14-40z" fill="#fff8ea"/>
-      <g fill="#3a2112"><circle cx="91" cy="100" r="9"/><circle cx="149" cy="100" r="9"/><path d="M108 116q12-7 24 0-2 12-12 14-10-2-12-14z"/></g>
-      <g fill="#fff"><circle cx="94" cy="97" r="3"/><circle cx="152" cy="97" r="3"/></g>
-      <path d="M109 140q11 24 22 0z" fill="#ff7b72" stroke="#7a4424" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M100 135q10 9 20-4 10 13 20 4" fill="none" stroke="#3a2112" stroke-width="3.5" stroke-linecap="round"/>
-      <g fill="#ff8f7a" opacity=".6"><ellipse cx="73" cy="122" rx="10" ry="6"/><ellipse cx="167" cy="122" rx="10" ry="6"/></g>
-      <path d="M84 56q10-20 36-12 26-8 36 12-18-6-36 3-18-9-36-3z" fill="#d83a2e" stroke="#7a4424" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M120 46q-2-18 8-28" fill="none" stroke="#7a4424" stroke-width="7" stroke-linecap="round"/>
-      <path d="M126 28q18-22 40-10-16 24-40 10z" fill="#8fbf3f" stroke="#7a4424" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M120 112c10 0 13 20 20 30 22 6 30 20 26 34 18 2 22 16 8 28-13 11-33 17-54 17s-41-6-54-17c-14-12-10-26 8-28-4-14 4-28 26-34 7-10 10-30 20-30z" fill="#fff8ea"/>
+      <g fill="#f6e2c2"><ellipse cx="85" cy="112" rx="13" ry="7"/><ellipse cx="155" cy="112" rx="13" ry="7"/></g>
+      <path d="M58 190q62 30 124 0" fill="none" stroke="#8a4b2a" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="120" cy="213" r="8" fill="#ffc93c" stroke="#7a4424" stroke-width="3"/>
+      <g fill="#fff8ea" stroke="#7a4424" stroke-width="4"><ellipse cx="78" cy="238" rx="21" ry="13"/><ellipse cx="162" cy="238" rx="21" ry="13"/></g>
+      <path d="M71 243v-8m13 8v-8m72 8v-8m13 8v-8" stroke="#7a4424" stroke-width="3" stroke-linecap="round"/>
+      <g class="eyes-open"><g fill="#2a160c"><circle cx="85" cy="129" r="13"/><circle cx="155" cy="129" r="13"/></g><g fill="#fff"><circle cx="90" cy="124" r="4.5"/><circle cx="160" cy="124" r="4.5"/><circle cx="80" cy="134" r="2"/><circle cx="150" cy="134" r="2"/></g></g>
+      <path class="eyes-happy" d="M72 134q13-18 26 0M142 134q13-18 26 0" fill="none" stroke="#2a160c" stroke-width="5.5" stroke-linecap="round"/>
+      <path class="eyes-sleep" d="M72 127q13 12 26 0M142 127q13 12 26 0" fill="none" stroke="#2a160c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M103 152q17-11 34 0 0 14-17 19-17-5-17-19z" fill="#2a160c"/>
+      <ellipse cx="112" cy="153" rx="5" ry="2.5" fill="#fff" opacity=".45"/>
+      <path class="tongue" d="M109 180q11 22 22 0z" fill="#ff7b72" stroke="#7a4424" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M120 171v7m-18-1q9 8 18 1 9 7 18-1" fill="none" stroke="#2a160c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#ff8f7a" opacity=".55"><ellipse cx="66" cy="155" rx="11" ry="7"/><ellipse cx="174" cy="155" rx="11" ry="7"/></g>
+      <g class="fruit">
+        <g fill="#f79a1e" stroke="#7a4424" stroke-width="4"><circle cx="120" cy="60" r="21"/><circle cx="86" cy="62" r="25"/><circle cx="154" cy="62" r="25"/><circle cx="120" cy="30" r="25"/></g>
+        <path d="M70 56q4-11 14-13M138 56q4-11 14-13M104 24q4-11 14-13" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M117 9q4-4 8 0" fill="none" stroke="#5c7d22" stroke-width="5" stroke-linecap="round"/>
+        <rect x="30" y="85" width="180" height="9" rx="4.5" fill="#fffdf6" stroke="#7a4424" stroke-width="3.5"/>
+      </g>
+      <g class="hearts" fill="#d83a2e"><path d="M26 66c-18-12-14-28-4-28q4 0 4 6 0-6 4-6c10 0 14 16-4 28zM214 66c-14-10-11-22-3-22q3 0 3 5 0-5 3-5c8 0 11 12-3 22z"/></g>
+      <g class="zzz" fill="#f5851f"><text x="192" y="56">z</text><text x="212" y="30">Z</text></g>
+      <g class="think" fill="#f5851f"><text x="194" y="54" style="font-size:52px">?</text></g>
+      <path class="sweat" d="M205 100q14 20 0 26-14-6 0-26z" fill="#7cc4ee" stroke="#7a4424" stroke-width="3"/>
     </svg>
     <div class="bubble">
       <p class="q" id="question" lang="en"></p>
@@ -105,6 +143,7 @@ li p{margin:4px 0}
     <button id="rec" aria-label="Bắt đầu ghi âm"></button>
     <div id="time">0:00</div>
     <div id="status" role="status">Bấm mic rồi trả lời bằng tiếng Anh nhé</div>
+    <label><input type="checkbox" id="prepOn" checked> Cho mình 5 giây chuẩn bị</label>
   </div>
 
   <section class="card">
@@ -284,7 +323,7 @@ const STOP = '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"
 $("rec").innerHTML = MIC;
 
 let current = null, on = false, busy = false, timer = 0, seconds = 0;
-let dictation = null, recog = null, recorder = null, stream = null, blob = null, url = null, interim = "";
+let prep = null, pending = null, muted = false, savedNow = false, dictation = null, recog = null, recorder = null, stream = null, blob = null, url = null, interim = "";
 const inClaude = !!(window.claude && window.claude.use);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canRecord = !inClaude && !!(navigator.mediaDevices && window.MediaRecorder);
@@ -305,13 +344,19 @@ function nextQuestion(){
   reset();
 }
 function reset(){
+  savedNow = false; mood("");
   $("transcript").value = ""; $("interim").textContent = ""; interim = ""; words();
   blob = null; if (url) URL.revokeObjectURL(url); url = null;
   $("player").hidden = true; $("player").removeAttribute("src"); $("download").hidden = true;
   seconds = 0; $("time").textContent = "0:00";
 }
-$("next").onclick = async () => { if (busy) return; if (on) await stop(); nextQuestion(); };
-$("clear").onclick = async () => { if (busy) return; if (on) await stop(); reset(); };
+async function interrupt(){
+  if (prep) prep.cancel();
+  await pending;
+  if (on) await stop();
+}
+$("next").onclick = async () => { await interrupt(); nextQuestion(); };
+$("clear").onclick = async () => { await interrupt(); reset(); };
 $("listen").onclick = () => {
   if (!window.speechSynthesis) return status("Trình duyệt này không đọc được câu hỏi");
   if (on) return status("Dừng ghi âm rồi nghe lại câu hỏi nhé");
@@ -320,9 +365,37 @@ $("listen").onclick = () => {
   speechSynthesis.speak(u);
 };
 
+/* corgi moods */
+let napTimer = 0;
+function mood(m){ $("corgi").setAttribute("data-mood", m); }
+function poke(){
+  if ($("corgi").getAttribute("data-mood") === "sleep") mood("");
+  clearTimeout(napTimer);
+  napTimer = setTimeout(() => { if (!on && !prep) mood("sleep"); }, 45000);
+}
+["pointerdown", "keydown"].forEach(t => addEventListener(t, poke));
+poke();
+
+/* preparation countdown: resolves true to start talking, false if cancelled */
+function countdown(){
+  if (!$("prepOn").checked) return Promise.resolve(true);
+  return new Promise(resolve => {
+    let left = 5;
+    const show = () => { $("rec").innerHTML = '<span class="num">' + left + '</span>'; };
+    const done = go => { clearInterval(tick); prep = null; $("rec").innerHTML = MIC; mood(""); resolve(go); };
+    const tick = setInterval(() => { if (--left) show(); else done(true); }, 1000);
+    prep = {skip: () => done(true), cancel: () => { done(false); status("Đã huỷ. Bấm mic khi bạn sẵn sàng nhé"); }};
+    mood("think"); show();
+    status("Nghĩ ý trước nhé… bấm mic lần nữa để nói ngay");
+  });
+}
+try { $("prepOn").checked = localStorage.getItem("tts-prep") !== "0"; } catch {}
+$("prepOn").onchange = () => { try { localStorage.setItem("tts-prep", $("prepOn").checked ? "1" : "0"); } catch {} };
+
 /* recording */
 function ui(listening){
   on = listening;
+  if (listening) mood("");
   $("app").classList.toggle("listening", listening);
   $("rec").innerHTML = listening ? STOP : MIC;
   $("rec").setAttribute("aria-label", listening ? "Dừng ghi âm" : "Bắt đầu ghi âm");
@@ -355,9 +428,15 @@ async function start(){
   if (inClaude) {
     if (!dictation) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
     reset();
+    muted = true;
     const p = dictation.start({language: "en-US"});   // must run straight from the click
     status("Đang mở mic…");
-    try { await p; } catch (e) {
+    try {
+      await p;
+      if (!await countdown()) { await dictation.stop(); return; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      muted = false; ui(true); status("Đang nghe… bấm nút vuông khi nói xong");
+    } catch (e) {
       status(e.code === "not_granted" ? "Bạn chưa cho phép dùng mic. Bật lại trong menu Permissions." : "Chưa mở được mic, bạn thử lại nhé");
     }
     return;
@@ -369,6 +448,10 @@ async function start(){
     status("Đang mở mic…");
     try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
     catch { return status("Chưa dùng được mic. Hãy cho phép quyền micro trong trình duyệt rồi thử lại."); }
+  }
+  if (!await countdown()) { if (keep) stream.getTracks().forEach(t => t.stop()); return; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (keep) {
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -396,12 +479,27 @@ async function stop(){
   if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
   if (r) r.onresult = null;
   recog = null; recorder = null;
-  if (!r || !r.dead) status($("transcript").value ? "Xong rồi! Đọc lại xem máy nghe đúng chưa nhé" : "Chưa nghe được chữ nào, bạn thử nói to hơn nhé");
+  finishAnswer(!!(r && !r.dead));
 }
-$("rec").onclick = async () => {
+function finishAnswer(recognising){
+  const text = $("transcript").value.trim();
+  if (!(recognising ? text : text || (blob && seconds >= 3))) {
+    mood("oops");
+    if (recognising) status("Chưa nghe được chữ nào, bạn thử nói to hơn nhé");
+    return;
+  }
+  const first = !days[dayKey(new Date())];
+  days[dayKey(new Date())] = (days[dayKey(new Date())] || 0) + 1;
+  try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
+  renderStreak();
+  mood("happy");
+  status(first ? "Giỏi quá! Hôm nay bạn đã giữ được chuỗi " + streakLength() + " ngày" : "Giỏi quá! Đọc lại xem máy nghe đúng chưa nhé");
+}
+$("rec").onclick = () => {
+  if (prep) return prep.skip();
   if (busy) return;
   busy = true;
-  try { on ? await stop() : await start(); } finally { busy = false; }
+  pending = (on ? stop() : start()).finally(() => { busy = false; });
 };
 $("download").onclick = () => {
   if (!url) return;
@@ -413,37 +511,96 @@ if (inClaude) {
   window.claude.use("dictation").then(d => {
     dictation = d;
     if (!d) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
-    d.onPartial(({text}) => $("interim").textContent = text);
-    d.onFinal(({text}) => append(text));
+    d.onPartial(({text}) => { if (!muted) $("interim").textContent = text; });
+    d.onFinal(({text}) => { if (!muted) append(text); });
     d.onState(({state}) => {
-      if (state === "listening") { ui(true); status("Đang nghe… bấm nút vuông khi nói xong"); }
-      else if (state === "idle" && on) { ui(false); $("interim").textContent = ""; status("Xong rồi! Đọc lại xem máy nghe đúng chưa nhé"); }
+      if (state !== "idle") return;
+      if (prep) prep.cancel();
+      else if (on) { ui(false); $("interim").textContent = ""; finishAnswer(true); }
     });
   });
 } else if (canRecord && SR) $("audioOpt").hidden = false;
 
-/* saved answers (stays in this browser) */
-let saved = [];
+/* practice streak (stays in this browser) */
+let days = {};
+try { days = JSON.parse(localStorage.getItem("tts-days")) || {}; } catch {}
+function dayKey(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function daysAgo(n){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - n); return d; }
+function streakLength(){
+  let i = days[dayKey(daysAgo(0))] ? 0 : 1, n = 0;   // yesterday's streak is still alive today
+  while (days[dayKey(daysAgo(i++))]) n++;
+  return n;
+}
+function renderStreak(){
+  const n = streakLength(), today = days[dayKey(new Date())] || 0;
+  $("streak").textContent = n ? "🔥 " + n + " ngày liên tiếp" : "🌱 Bắt đầu chuỗi ngày hôm nay nhé";
+  $("week").replaceChildren(...[6,5,4,3,2,1,0].map(i => {
+    const d = daysAgo(i), box = document.createElement("div"), dot = document.createElement("i");
+    const done = !!days[dayKey(d)];
+    box.className = done ? "done" : "";
+    dot.textContent = done ? "🍊" : "";
+    box.append(dot, i ? ["CN","T2","T3","T4","T5","T6","T7"][d.getDay()] : "Nay");
+    return box;
+  }));
+  $("totals").textContent = "Hôm nay: " + today + " câu · Tổng cộng: " + Object.values(days).reduce((a, b) => a + b, 0) + " câu";
+}
+
+/* saved answers: text in localStorage, recordings in IndexedDB */
+function audioDB(mode, run){
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("time-to-speak", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("audio");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction("audio", mode), req = run(tx.objectStore("audio"));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+let saved = [], urls = [];
 try { saved = JSON.parse(localStorage.getItem("tts-answers")) || []; } catch {}
-const persist = () => { try { localStorage.setItem("tts-answers", JSON.stringify(saved)); } catch {} };
+const persist = () => { try { localStorage.setItem("tts-answers", JSON.stringify(saved)); return true; } catch { return false; } };
 function renderHistory(){
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   $("n").textContent = saved.length;
-  $("history").replaceChildren(...saved.map((s, i) => {
+  $("history").replaceChildren(...saved.map(s => {
     const li = document.createElement("li");
     const q = document.createElement("b"); q.textContent = s.q;
-    const a = document.createElement("p"); a.textContent = s.a;
+    const a = document.createElement("p"); a.textContent = s.a || "(chỉ có ghi âm)";
+    li.append(q);
+    if (s.id) { const when = document.createElement("small"); when.textContent = new Date(s.id).toLocaleDateString("vi-VN"); li.append(when); }
+    li.append(a);
+    if (s.audio) {
+      const player = document.createElement("audio"); player.controls = true; li.append(player);
+      audioDB("readonly", st => st.get(s.id)).then(b => {
+        if (!b) return player.replaceWith("Không tìm thấy bản ghi âm. ");
+        const u = URL.createObjectURL(b); urls.push(u); player.src = u;
+      }).catch(() => player.replaceWith("Không mở được bản ghi âm. "));
+    }
     const del = document.createElement("button"); del.textContent = "Xoá";
-    del.onclick = () => { saved.splice(i, 1); persist(); renderHistory(); };
-    li.append(q, a, del); return li;
+    del.onclick = () => {
+      if (del.textContent === "Xoá") return del.textContent = "Bấm lần nữa để xoá";
+      saved = saved.filter(x => x !== s); persist(); renderHistory();
+      if (s.audio) audioDB("readwrite", st => st.delete(s.id)).catch(() => {});
+    };
+    li.append(del); return li;
   }));
 }
-$("save").onclick = () => {
-  const a = $("transcript").value.trim();
-  if (on) return status("Bấm dừng trước rồi lưu nhé");
-  if (!a) return status("Chưa có gì để lưu");
-  saved.unshift({q: current, a}); persist(); renderHistory();
-  status("Đã lưu câu trả lời");
+$("save").onclick = async () => {
+  const a = $("transcript").value.trim(), clip = blob;
+  if (on || prep) return status("Bấm dừng trước rồi lưu nhé");
+  if (!a && !clip) return status("Chưa có gì để lưu");
+  if (savedNow) return status("Câu này bạn lưu rồi nè");
+  savedNow = true;
+  const item = {id: Date.now(), q: current, a};
+  let lost = false;
+  if (clip) try { await audioDB("readwrite", st => st.put(clip, item.id)); item.audio = true; } catch { lost = true; }
+  saved.unshift(item);
+  const ok = persist(); renderHistory();
+  status(!ok ? "Trình duyệt không cho lưu lại, câu này sẽ mất khi tải lại trang" : lost ? "Đã lưu chữ, nhưng không lưu được âm thanh" : clip ? "Đã lưu cả chữ và giọng nói" : "Đã lưu câu trả lời");
 };
+renderStreak();
 renderHistory();
 nextQuestion();
 </script>
