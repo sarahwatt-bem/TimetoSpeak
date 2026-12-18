@@ -653,7 +653,7 @@ const STOP = '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"
 $("rec").innerHTML = MIC;
 
 let current = null, on = false, busy = false, timer = 0, seconds = 0;
-let prep = null, pending = null, muted = false, savedNow = false, dictation = null, recog = null, recorder = null, stream = null, blob = null, url = null, interim = "";
+let userStop = false, restarts = 0, prep = null, pending = null, muted = false, savedNow = false, dictation = null, recog = null, recorder = null, stream = null, blob = null, url = null, interim = "";
 const inClaude = !!(window.claude && window.claude.use);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canRecord = !inClaude && !!(navigator.mediaDevices && window.MediaRecorder);
@@ -2002,7 +2002,17 @@ function makeRecog(){
       : e.error === "not-allowed" || e.error === "service-not-allowed" ? "Trình duyệt đang chặn nhận diện giọng nói"
       : "Không nhận diện được giọng nói, bạn thử lại nhé");
   };
-  r.onend = () => { if (on && recog === r && !r.dead) { try { r.start(); } catch {} } else r.done && r.done(); };
+  r.onend = () => {
+    if (on && recog === r && !r.dead) {
+      // the browser ends a session after a pause or about 30-60 s: quietly open a fresh one so the text keeps coming
+      if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
+      setTimeout(() => {
+        if (!(on && recog === r && !r.dead)) return;
+        const n = makeRecog(); n.done = r.done; recog = n;
+        try { n.start(); } catch { setTimeout(() => { if (on && recog === n) { try { n.start(); } catch {} } }, 300); }
+      }, 120);
+    } else r.done && r.done();
+  };
   return r;
 }
 async function start(){
@@ -2010,6 +2020,7 @@ async function start(){
   if (inClaude) {
     if (!dictation) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
     reset();
+    userStop = false; restarts = 0;
     muted = true;
     const p = dictation.start({language: "en-US"});   // must run straight from the click
     status("Đang mở mic…");
@@ -2053,7 +2064,7 @@ async function start(){
   if (SR) { recog = makeRecog(); try { recog.start(); } catch { status("Không bật được nhận diện giọng nói"); } }
 }
 async function stop(){
-  if (inClaude) { await dictation.stop(); return; }
+  if (inClaude) { userStop = true; await dictation.stop(); return; }
   ui(false);
   const waits = [], r = recog, m = recorder;
   if (r && !r.dead) waits.push(new Promise(res => { r.done = res; r.stop(); setTimeout(res, 2500); }));
@@ -2098,10 +2109,18 @@ if (inClaude) {
     if (!d) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
     d.onPartial(({text}) => { if (!muted) { $("interim").textContent = text; if (text) kick = .75; } });
     d.onFinal(({text}) => { if (!muted) { append(text); kick = .75; } });
-    d.onState(({state}) => {
+    d.onState(({state, reason}) => {
       if (state !== "idle") return;
       if (prep) prep.cancel();
-      else if (on) { ui(false); $("interim").textContent = ""; finishAnswer(true); }
+      else if (on) {
+        // dictation can end by itself after a pause or ~30 s: reopen it quietly unless the person stopped it
+        if (!userStop && !/viewer_stopped|hidden|stopped/.test(reason || "") && restarts < 20) {
+          restarts++;
+          d.start({language: "en-US"}).then(() => { restarts = 0; }).catch(() => { if (on) { ui(false); $("interim").textContent = ""; finishAnswer(true); } });
+          return;
+        }
+        ui(false); $("interim").textContent = ""; finishAnswer(true);
+      }
     });
   });
 } else if (canRecord && SR) $("audioOpt").hidden = false;
@@ -2281,7 +2300,32 @@ if (/[?&]chaos\b/.test(location.search)) setTimeout(chaosShow, 2000);   // or op
 const booth = $("booth"), curtain = $("curtain"), curtainRig = $("curtainRig"), curtainPull = $("curtainPull");
 const C_RIGHT = 304, C_WIDTH = 138, C_OPEN = .36;   // the right edge stays on the rod; s = how far the panel is spread (.36 gathered, 1 closed)
 let cs = C_OPEN, curtainAnim = 0, grab = null;
+/* curtain sound: soft fabric swish made with WebAudio (no sound file); louder the faster the cloth moves */
+let swCtx = null, swGain = null, swFilter = null;
+function swishInit(){
+  if (swCtx) { if (swCtx.state === "suspended") swCtx.resume(); return; }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    swCtx = new AC();
+    const len = swCtx.sampleRate * 2, buf = swCtx.createBuffer(1, len, swCtx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { last = last * .6 + (Math.random() * 2 - 1) * .4; d[i] = last; }
+    const src = swCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    swFilter = swCtx.createBiquadFilter(); swFilter.type = "bandpass"; swFilter.frequency.value = 1400; swFilter.Q.value = .7;
+    swGain = swCtx.createGain(); swGain.gain.value = 0;
+    src.connect(swFilter); swFilter.connect(swGain); swGain.connect(swCtx.destination); src.start();
+  } catch { swCtx = null; }
+}
+function swish(delta){
+  if (!swCtx || !swGain) return;
+  const v = Math.min(1, Math.abs(delta) * 14), t = swCtx.currentTime;
+  swGain.gain.cancelScheduledValues(t);
+  swGain.gain.setTargetAtTime(v * .22, t, .02);
+  swGain.gain.setTargetAtTime(0, t + .06, .08);
+  swFilter.frequency.setTargetAtTime(900 + v * 1800, t, .03);
+}
 function curtainSet(s){
+  if (swCtx) swish(s - cs);
   cs = s;
   curtain.setAttribute("transform", "translate(" + C_RIGHT + " 0) scale(" + s + " 1) translate(-" + C_RIGHT + " 0)");
   curtainPull.setAttribute("transform", "translate(" + (C_RIGHT - C_WIDTH * s).toFixed(1) + " 0)");
@@ -2303,6 +2347,7 @@ function curtainTo(target){
 const boothX = e => { const pt = booth.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(booth.getScreenCTM().inverse()).x; };
 curtainRig.addEventListener("pointerdown", e => {
   if (e.button) return;
+  swishInit();
   cancelAnimationFrame(curtainAnim);
   grab = {x: boothX(e), s: cs, moved: false};
   curtainRig.setPointerCapture(e.pointerId); curtainRig.classList.add("drag");
@@ -2323,7 +2368,7 @@ curtainRig.addEventListener("pointerup", () => curtainRelease(false));
 curtainRig.addEventListener("pointercancel", () => curtainRelease(true));
 curtainRig.addEventListener("keydown", e => {
   const go = {Enter: cs > .9 ? C_OPEN : 1, " ": cs > .9 ? C_OPEN : 1, ArrowLeft: 1, ArrowRight: C_OPEN}[e.key];
-  if (go !== undefined) { e.preventDefault(); curtainTo(go); }
+  if (go !== undefined) { e.preventDefault(); swishInit(); curtainTo(go); }
 });
 curtainSet(C_OPEN);
 
