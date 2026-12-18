@@ -277,6 +277,15 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
 @keyframes chaosFloat{50%{transform:translateY(-12px) rotate(4deg)}}
 .chaos-bit{position:fixed;left:0;top:0;z-index:80;height:auto;max-width:none;pointer-events:none;will-change:transform,opacity}
 .chaos-flash{position:fixed;inset:0;z-index:75;pointer-events:none;background:radial-gradient(circle,rgba(255,60,160,.4),rgba(255,60,160,.12) 60%,transparent)}
+/* SpeakBooth curtain: drag it sideways (or tap / press Enter) to close and open */
+#booth{touch-action:pan-y}
+#curtainRig{cursor:grab}
+#curtainRig.drag{cursor:grabbing}
+#curtainRig:focus{outline:none}
+#curtainRig:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#curtainRig.drag :is(.drape,.ball){animation-play-state:paused}
+#curtainRig .ball{transform-box:fill-box;transform-origin:50% 0;animation:cord 2.4s ease-in-out infinite}
+@keyframes cord{50%{transform:rotate(7deg)}}
 </style>
 
 <div aria-hidden="true">
@@ -310,7 +319,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
   <p class="sub" id="sub">Luyện nói để biến người hướng nội thành hướng ngoại</p>
 
   <section class="only-booth" aria-label="Buồng chụp ảnh">
-    <svg id="booth" viewBox="0 0 360 420" role="img" aria-label="Buồng chụp ảnh kiểu cổ điển với tấm rèm đỏ và bảng đèn PHOTOS">
+    <svg id="booth" viewBox="0 0 360 420" role="group" aria-label="Buồng chụp ảnh kiểu cổ điển với tấm rèm đỏ và bảng đèn PHOTOS">
       <defs>
         <pattern id="bStripes" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e8d7b6"/><rect width="3" height="8" fill="#cdb78f"/></pattern>
         <pattern id="bWall" width="12" height="14" patternUnits="userSpaceOnUse"><rect width="12" height="14" fill="#fffdf6"/><rect x="1.5" y="1.5" width="9" height="11" fill="#6b4a36"/><rect x="3.5" y="3" width="5" height="4" fill="#d9b48c"/><rect x="2.5" y="8" width="7" height="3.5" fill="#3a2415"/></pattern>
@@ -331,11 +340,20 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
         <rect x="220" y="332" width="16" height="30" fill="#a8261d"/>
         <ellipse cx="228" cy="326" rx="30" ry="11" fill="#d83a2e"/>
       </g>
-      <g stroke="#7a4424" stroke-width="4" stroke-linejoin="round">
-        <path class="drape" d="M256 108h48v256h-48q8-60-4-128 10-62 4-128z" fill="#d83a2e"/>
+      <g id="curtainRig" role="button" tabindex="0" aria-label="Rèm buồng ảnh đang mở. Bấm để kéo lại">
+        <g id="curtain"><g class="drape">
+          <path d="M304 108H168C161 160 174 208 167 236S173 322 166 364H304Z" fill="#d83a2e" stroke="#7a4424" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path d="M174 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="178" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M189.5 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="193.5" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M205 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="209" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M220.5 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="224.5" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M236 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="240" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M251.5 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="255.5" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M267 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="271" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M282.5 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="286.5" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/><path d="M298 112V360" stroke="#a8261d" stroke-width="4" vector-effect="non-scaling-stroke" fill="none"/><rect x="302" y="112" width="6" height="248" fill="#f2705f" opacity=".45"/>
+          <rect x="166" y="352" width="138" height="12" fill="#a8261d" opacity=".55"/>
+        </g></g>
+        <rect x="158" y="104" width="152" height="9" rx="4" fill="#ffc93c" stroke="#7a4424" stroke-width="3.5"/>
+        <g id="curtainPull">
+          <circle cy="262" r="20" fill="transparent"/>
+          <path d="M0 226V256" stroke="#7a4424" stroke-width="6" stroke-linecap="round"/>
+          <path d="M0 226V256" stroke="#ffc93c" stroke-width="2.5" stroke-linecap="round"/>
+          <g class="ball"><circle cy="264" r="9" fill="#ffc93c" stroke="#7a4424" stroke-width="3.5"/><path d="M-5 273L-7 289M0 274V292M5 273L7 289" stroke="#ffc93c" stroke-width="3" stroke-linecap="round"/></g>
+        </g>
       </g>
-      <path d="M268 112v248M282 112q6 120 0 248M294 112v248" stroke="#a8261d" stroke-width="4" fill="none"/>
-      <rect x="251" y="104" width="58" height="9" rx="4" fill="#ffc93c" stroke="#7a4424" stroke-width="3.5"/>
       <rect x="40" y="38" width="280" height="62" rx="12" fill="#3a2415" stroke="#7a4424" stroke-width="5"/>
       <g fill="#ffc93c">
         <circle class="bulb" cx="58" cy="48" r="3.5"/><circle class="bulb" cx="86" cy="48" r="3.5"/><circle class="bulb" cx="114" cy="48" r="3.5"/><circle class="bulb" cx="142" cy="48" r="3.5"/><circle class="bulb" cx="170" cy="48" r="3.5"/><circle class="bulb" cx="198" cy="48" r="3.5"/><circle class="bulb" cx="226" cy="48" r="3.5"/><circle class="bulb" cx="254" cy="48" r="3.5"/><circle class="bulb" cx="282" cy="48" r="3.5"/><circle class="bulb" cx="304" cy="48" r="3.5"/>
@@ -2246,6 +2264,56 @@ function chaosSchedule(first){
 chaosSchedule(true);
 window.chaos = chaosShow;   // type chaos() in the console to test it
 if (/[?&]chaos\b/.test(location.search)) setTimeout(chaosShow, 2000);   // or open the page with ?chaos
+
+/* SpeakBooth curtain: drag it sideways (or tap / Enter / arrow keys) to close and open; it snaps to the nearest end */
+const booth = $("booth"), curtain = $("curtain"), curtainRig = $("curtainRig"), curtainPull = $("curtainPull");
+const C_RIGHT = 304, C_WIDTH = 138, C_OPEN = .36;   // the right edge stays on the rod; s = how far the panel is spread (.36 gathered, 1 closed)
+let cs = C_OPEN, curtainAnim = 0, grab = null;
+function curtainSet(s){
+  cs = s;
+  curtain.setAttribute("transform", "translate(" + C_RIGHT + " 0) scale(" + s + " 1) translate(-" + C_RIGHT + " 0)");
+  curtainPull.setAttribute("transform", "translate(" + (C_RIGHT - C_WIDTH * s).toFixed(1) + " 0)");
+}
+function curtainLabel(){
+  curtainRig.setAttribute("aria-label", cs > .9 ? "Rèm buồng ảnh đang đóng. Bấm để kéo ra" : "Rèm buồng ảnh đang mở. Bấm để kéo lại");
+}
+function curtainTo(target){
+  cancelAnimationFrame(curtainAnim);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { curtainSet(target); curtainLabel(); return; }
+  const from = cs, t0 = performance.now(), dur = 520 * Math.max(.35, Math.abs(target - from) / (1 - C_OPEN));
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    curtainSet(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) curtainAnim = requestAnimationFrame(step); else curtainLabel();
+  };
+  curtainAnim = requestAnimationFrame(step);
+}
+const boothX = e => { const pt = booth.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(booth.getScreenCTM().inverse()).x; };
+curtainRig.addEventListener("pointerdown", e => {
+  if (e.button) return;
+  cancelAnimationFrame(curtainAnim);
+  grab = {x: boothX(e), s: cs, moved: false};
+  curtainRig.setPointerCapture(e.pointerId); curtainRig.classList.add("drag");
+});
+curtainRig.addEventListener("pointermove", e => {
+  if (!grab) return;
+  const dx = boothX(e) - grab.x;
+  if (Math.abs(dx) > 3) grab.moved = true;
+  if (grab.moved) curtainSet(Math.min(1, Math.max(C_OPEN, grab.s - dx / C_WIDTH)));   // the cord stays under your finger
+});
+function curtainRelease(cancelled){
+  if (!grab) return;
+  const g = grab; grab = null; curtainRig.classList.remove("drag");
+  const nearest = cs > (1 + C_OPEN) / 2 ? 1 : C_OPEN;
+  curtainTo(g.moved || cancelled ? nearest : (g.s > .9 ? C_OPEN : 1));   // a plain tap flips it
+}
+curtainRig.addEventListener("pointerup", () => curtainRelease(false));
+curtainRig.addEventListener("pointercancel", () => curtainRelease(true));
+curtainRig.addEventListener("keydown", e => {
+  const go = {Enter: cs > .9 ? C_OPEN : 1, " ": cs > .9 ? C_OPEN : 1, ArrowLeft: 1, ArrowRight: C_OPEN}[e.key];
+  if (go !== undefined) { e.preventDefault(); curtainTo(go); }
+});
+curtainSet(C_OPEN);
 
 /* two pages in one file, switched by the address hash */
 const PAGES = {
