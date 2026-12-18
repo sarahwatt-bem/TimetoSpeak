@@ -1321,7 +1321,37 @@ const CHALLENGES = [
 [45, "Describe how happy you are to meet an old friend after many years. Be nostalgic.", ["reunion", "memory", "relationship"]],
 [30, "Explain what you would do if someone gave you one million dollars. Be confident.", ["fortune", "temptation", "integrity"]],
 [45, "Prepare an apology to someone you hurt in the past. Be sincere.", ["forgiveness", "misunderstanding", "regret"]],
-[60, "Give a speech about the amazing things you expect to achieve in the next ten years. Be inspiring.", ["achievement", "unexpected", "transformation"]]
+[60, "Give a speech about the amazing things you expect to achieve in the next ten years. Be inspiring.", ["achievement", "unexpected", "transformation"]],
+[60, "Talk to your fans. You are a famous singer who has received criticism after making a rude comment during an interview. Give a public apology and explain yourself.", ["misunderstanding", "sincere", "responsibility"]],
+[60, "Talk to a talk-show host. Talk about what it is like to date a famous actor. Explain the advantages and disadvantages of being in a celebrity relationship.", ["privacy", "attention", "relationship"]],
+[45, "Talk to a fashion magazine interviewer. You are a celebrity whose outfit became the most talked-about look at an award ceremony. Explain your fashion choices.", ["outfit", "confidence", "trend"]],
+[30, "Talk to your fans. People believe you are having a public feud with another celebrity. Explain what happened and whether the rumors are true.", ["rumor", "competition", "respect"]],
+[60, "Talk to your followers. Reveal that you have been secretly running an anonymous social media account for years. Explain why you kept it secret.", ["anonymous", "identity", "content"]],
+[30, "Talk to a live television audience. You have just won a major entertainment award. Give a memorable acceptance speech and thank the people who supported you.", ["grateful", "achievement", "dedication"]],
+[45, "Talk to your best friend. Tell your best friend about your first date with someone you met online. Describe what went well and what made you uncomfortable.", ["chemistry", "awkward", "impression"]],
+[30, "Talk to a podcast audience. Discuss three relationship behaviors that you consider red flags and explain whether people should give someone a second chance.", ["trust", "boundary", "behavior"]],
+[45, "Talk to your friends. Share your opinion on whether it is acceptable to date two people at the same time before becoming exclusive.", ["honesty", "commitment", "expectations"]],
+[60, "Talk to your social media followers. You and your partner have decided to break up after three years together. Give an imaginary spoken announcement explaining the situation respectfully.", ["personal", "mutual", "appreciate"]],
+[60, "Talk to a group of skeptical friends. Convince your friends that love at first sight can actually happen.", ["attraction", "connection", "possibility"]],
+[30, "Talk to your best friend. Your ex has recently contacted you and wants to get back together. Explain whether you would consider giving the relationship another chance.", ["past", "regret", "second chance"]],
+[30, "Talk to your classmates. A private group chat has been leaked, and people are discussing your messages. Explain why private conversations should not be shared publicly.", ["private", "screenshot", "trust"]],
+[60, "Talk to a podcast host. Discuss whether people deserve to lose their careers because of something offensive they said several years ago.", ["accountability", "forgiveness", "consequences"]],
+[45, "Talk to your followers. Admit that your luxurious online lifestyle is very different from your real life. Explain why you created that image.", ["expectation", "reality", "pressure"]],
+[30, "Talk to a journalist. A rumor about you has spread across social media. Explain how you would respond without making the situation worse.", ["evidence", "clarify", "reputation"]],
+[45, "Talk to your online community. Explain why people should be more careful about the comments they leave online. Share an example of how one comment can hurt someone.", ["opinion", "impact", "respectful"]],
+[45, "Talk to your best friend. You accidentally shared a secret that someone trusted you to keep. Explain what happened and how you plan to fix the situation.", ["secret", "apologize", "betrayal"]],
+[60, "Talk to a reality TV judge. Introduce yourself as a contestant and explain why you deserve to win a reality show.", ["personality", "challenge", "determination"]],
+[45, "Talk to your fans. You have become the villain of a reality TV show because of how the producers edited your scenes. Explain your side of the story.", ["context", "editing", "misunderstood"]],
+[60, "Talk to a television host. You can live with any celebrity for one month. Describe who you would choose and what life together might be like.", ["lifestyle", "personality", "compatible"]],
+[30, "Talk to a celebrity you admire. Give a funny but friendly roast about their public image, fashion choices or habits. Keep it entertaining rather than cruel.", ["sense of humor", "iconic", "harmless"]],
+[30, "Talk to a television production company. Pitch your own reality TV show. Explain its concept, contestants and why people would love watching it.", ["concept", "entertaining", "audience"]],
+[30, "Talk to a famous talk-show host. You are invited to a talk show. Tell an interesting personal story that your fans have never heard before.", ["experience", "memorable", "reveal"]],
+[60, "Talk to your close friends. Talk about a friend who constantly copies your clothes, hobbies and even the way you speak. Explain how you would handle it.", ["original", "uncomfortable", "confront"]],
+[45, "Talk to a wedding planner. Explain why you believe expensive weddings are unnecessary and suggest how couples can have a memorable wedding on a budget.", ["budget", "meaningful", "prioritize"]],
+[30, "Talk to your friend. Your close friend has suddenly unfollowed you on every social media platform. Explain how you would react and whether you would ask them about it.", ["confused", "distance", "communicate"]],
+[45, "Talk to a financial advisor. Explain why you keep buying things you do not need and describe how you plan to control your spending.", ["impulsive", "savings", "financial"]],
+[60, "Talk to a podcast audience. Discuss whether ending a friendship can sometimes be healthier than trying to save it.", ["toxic", "boundaries", "peace of mind"]],
+[45, "Talk to your single friend. Help your friend create a more attractive dating profile. Describe what they should write, what photos they should use and what they should avoid.", ["authentic", "attractive", "first impression"]]
 ];
 let challenge = null, spinning = false, timeUp = false, challengeBag = [], page = "home";
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
@@ -1464,7 +1494,37 @@ const TWISTS = [
 "Your friend tells you that you have actually been meeting every week, but you have forgotten every meeting.",
 "You discover that the money belongs to your best friend, who has been secretly testing your honesty.",
 "The person interrupts you and says that they were the one who made the mistake, not you.",
-"A mysterious message arrives from ten years in the future, telling you that everything you just said has already happened, but for a completely different reason."
+"A mysterious message arrives from ten years in the future, telling you that everything you just said has already happened, but for a completely different reason.",
+"a fan shouts: \"That doesn't sound sincere!\"",
+"the host says: \"Your partner is backstage and heard everything.\"",
+"the interviewer says: \"The designer just called. They want the outfit back right now!\"",
+"your rival walks in and says: \"Let's settle this live!\"",
+"a follower comments: \"Wait, I've been arguing with you in the comments for years!\"",
+"the host whispers: \"There was a mistake with the envelope.\"",
+"your phone buzzes: your date has just posted a review of the evening online.",
+"a listener calls in: \"Everything you just described is me. Am I the red flag?\"",
+"a friend says quietly: \"I'm dating two people right now, and they're both here.\"",
+"your ex joins the live stream and says: \"That's not exactly how it happened.\"",
+"a stranger walks in, and your friends dare you to prove your point by talking to them.",
+"your phone rings. It's your ex, calling right now.",
+"someone reads out your most embarrassing message from the chat.",
+"the host says: \"Interesting. We just found an old comment of yours from ten years ago.\"",
+"a follower comments: \"I live next door. That mansion is a rented photo studio!\"",
+"the journalist says: \"Another person has just confirmed the rumor.\"",
+"someone replies: \"You wrote that kind of comment yourself last year.\"",
+"your friend says: \"Thank you for telling me. I'm the person the secret is about.\"",
+"the judge says: \"Another contestant just said the same thing. Why should I choose you?\"",
+"the producer joins in: \"We have the original footage, and it's worse than the edit.\"",
+"the celebrity you chose appears and says: \"I accept, but I have one strange rule.\"",
+"the celebrity laughs and says: \"Not bad. Now it's my turn to roast you!\"",
+"the producer says: \"Interesting, but another company just announced the exact same idea.\"",
+"the host says: \"We invited someone from your story to join us.\"",
+"your friend walks in wearing exactly the same outfit as you and says: \"Great minds think alike!\"",
+"the planner says: \"Your own partner just booked the most expensive venue in town.\"",
+"your friend replies: \"I didn't unfollow you. My account was hacked.\"",
+"the advisor says: \"Your phone just buzzed. Another online order has been confirmed!\"",
+"a listener calls in: \"The friend you're talking about is listening to this podcast right now.\"",
+"your friend says: \"Wait, I just matched with someone from my own office!\""
 ];
 const DOUBLE_TWISTS = [
 [90, "Give a romantic speech at your best friend's wedding. Be emotional.", ["commitment", "betrayal", "awkward"], "The bride suddenly announces that she has fallen in love with someone else.", "The person she loves is actually YOU, and your best friend already knows!"],
@@ -1516,13 +1576,53 @@ const DOUBLE_TWISTS = [
 [90, "Talk to your university classmates. Introduce a new exchange student from another country.", ["culture", "planet", "communicate"], "The student says they are not from another country, but another planet.", "They ask you to explain why humans have been sending signals into space."],
 [90, "Talk to potential investors. Present your idea for a futuristic restaurant.", ["innovation", "investment", "negotiate"], "Your restaurant's AI chef refuses to cook for humans.", "The AI announces that it wants to become the restaurant's owner."],
 [90, "Talk to a tourist information officer. Ask for recommendations about places to visit in your city.", ["destination", "history", "confused"], "The officer says you are not in your own time period.", "They reveal that your city is now a historical attraction, and you are the person everyone has come to see."],
-[90, "Talk to the new president of the world. Give advice on how to make the world a better place.", ["freedom", "fairness", "responsibility"], "The president announces that all laws have been cancelled.", "They ask you to create the first three rules, but you discover that you must follow them yourself for the rest of your life."]
+[90, "Talk to the new president of the world. Give advice on how to make the world a better place.", ["freedom", "fairness", "responsibility"], "The president announces that all laws have been cancelled.", "They ask you to create the first three rules, but you discover that you must follow them yourself for the rest of your life."],
+[90, "Talk to a company full of employees. Give an inspiring speech to motivate everyone to work harder.", ["motivation", "exhausted", "leadership"], "You accidentally admit that you hate your own job.", "The employees start cheering because they have secretly organized a strike and want you to become their leader."],
+[90, "Talk to a television interviewer. Explain how you became an internet celebrity.", ["popularity", "opportunity", "jealous"], "The interviewer reveals that your dog has ten times more followers than you.", "Your dog has received a movie offer and the production company wants you to play its assistant."],
+[90, "Talk to your restaurant staff. Explain why your new restaurant has received terrible reviews.", ["review", "reputation", "ridiculous"], "You discover that the chef has been following recipes from a children's coloring book.", "The restaurant has accidentally become famous as the world's strangest dining experience."],
+[90, "Talk to a wedding audience. Introduce yourself as the surprise singer at a wedding.", ["romantic", "embarrassing", "performance"], "You realize you have prepared the wrong couple's love song.", "The bride and groom reveal that the song is actually about their secret relationship with two different people."],
+[90, "Talk to a billionaire. Convince them to hire you as their personal assistant.", ["organized", "responsibility", "freedom"], "They ask you to organize their daily schedule, but you discover they have 47 different hobbies.", "They reveal that they want you to become their replacement because they are planning to disappear and live as a street musician."],
+[90, "Talk to your family. Explain why you ordered a very unusual birthday cake.", ["celebration", "mistake", "unexpected"], "The bakery accidentally puts another person's face on it.", "That person turns out to be your family's long-lost relative, who arrives at the party to claim the cake."],
+[90, "Talk to a hiring manager. Explain why you are qualified to become a professional nap tester.", ["comfortable", "qualified", "promotion"], "The manager asks you to demonstrate your skills during the interview.", "You fall asleep and wake up to discover that you have accidentally become the company's new CEO."],
+[90, "Talk to your family members. Explain why you accidentally sent an embarrassing message to the family group chat.", ["private", "confession", "awkward"], "Your grandmother replies with an even more embarrassing confession.", "Your parents reveal that they have been secretly using a separate group chat to discuss everyone's secrets."],
+[90, "Talk to a press conference. Explain why you and your celebrity partner have decided to separate.", ["privacy", "reputation", "relationship"], "Your partner publicly claims that the breakup was your idea, but you disagree.", "Both of you discover that your management team has secretly planned the breakup announcement as a publicity campaign."],
+[90, "Talk to your celebrity idol. Explain why you have followed their career for ten years.", ["admiration", "opportunity", "influence"], "They reveal that they have been following your fan account.", "They ask you to manage their official social media because they secretly dislike using the internet."],
+[90, "Talk to a reality dating show host. Explain why you deserve to win the dating competition.", ["chemistry", "commitment", "competition"], "You discover that two contestants are secretly dating each other.", "They reveal that they joined the show only to find a third person for their reality TV project."],
+[90, "Talk to your fans. Defend yourself after an old interview clip goes viral and people accuse you of being rude.", ["context", "evidence", "accountability"], "The full interview proves that the clip was edited unfairly.", "The interviewer publicly apologizes, revealing that the editing was done to promote their own career."],
+[90, "Talk to a gossip journalist. Explain why you and another celebrity are pretending to date.", ["genuine", "feelings", "publicity"], "Your fake partner admits that they have developed real feelings for you.", "You discover that your management teams have already arranged a fake breakup for next month."],
+[90, "Talk to your new partner. Explain why your ex keeps appearing at places where you spend time.", ["jealousy", "misunderstanding", "honesty"], "Your ex says they are not trying to get you back; they are looking for your current partner.", "Your current partner reveals that they and your ex were childhood best friends."],
+[90, "Talk to entertainment reporters. Explain why you left an award ceremony before the winner was announced.", ["recognition", "disappointment", "respect"], "You claim that the award results were unfair.", "The winner reveals that they actually voted for you and believes you deserved to win."],
+[90, "Talk to a famous actor. Apply for a position as their personal bodyguard.", ["protection", "pressure", "independence"], "They ask whether you can protect them from aggressive fans and reporters.", "They admit that they are actually trying to escape their own manager, who controls every part of their life."],
+[90, "Talk to a real estate agent. Complain about strange experiences in your newly purchased house.", ["previous", "mysterious", "warning"], "The agent tells you that the previous owner reported exactly the same experiences.", "You find a letter from that owner addressed specifically to you, written before you bought the property."],
+[90, "Talk to a hospital receptionist. Explain why you cannot find your personal information in the hospital database.", ["identity", "records", "recognize"], "The receptionist says your medical records belong to someone who looks exactly like you.", "That person is currently sitting in the waiting room and insists that you are the copy."],
+[90, "Talk to an airport employee. Explain why you are the only passenger waiting for a delayed international flight.", ["departure", "passenger", "destination"], "The employee says the flight was removed from the schedule years ago.", "Your boarding pass shows that you are listed as the pilot, not a passenger."],
+[90, "Talk to your building manager. Report someone who has been living in the apartment across from yours.", ["suspicious", "footage", "investigate"], "The manager says nobody has rented that apartment in ten years.", "The manager checks the security footage and finds you entering that apartment every night."],
+[90, "Talk to a police officer. Explain why you received a strange voice recording on your phone.", ["recording", "familiar", "terrified"], "The voice sounds exactly like your mother, asking you not to go home.", "Your mother calls you moments later and asks why you left her a message using her own voice."],
+[90, "Talk to a museum curator. Ask why an old painting looks exactly like your bedroom.", ["painting", "historical", "impossible"], "The curator reveals that the painting is hundreds of years old.", "A new painting appears beside it, showing you standing inside the museum today."],
+[90, "Talk to your university professor. Ask why a student in your class has no name on the attendance list.", ["attendance", "memory", "existence"], "Your professor says that student has never existed.", "Every student in the classroom remembers them except you."],
+[90, "Talk to your neighbor. Explain why your doorbell camera keeps recording someone standing outside your house.", ["security", "disappearance", "evidence"], "Your neighbor recognizes the person as someone who disappeared years ago.", "The next recording shows that person installing the camera before your house was even built."],
+[90, "Talk to your department manager. Explain why you believe you deserve a promotion after working hard for three years.", ["fairness", "dedication", "opportunity"], "Your manager says the promotion has already been given to your colleague, who has less experience.", "You discover that your colleague recommended you for a different position with greater responsibility."],
+[90, "Talk to your younger sibling. Explain why your parents have always treated you differently.", ["understand", "sacrifice", "family"], "Your sibling reveals that they have noticed the difference for years.", "You discover that your parents were secretly protecting you from a difficult family situation your sibling already knew about."],
+[90, "Talk to your childhood friend. Explain why you abandoned your childhood dream to pursue a more practical career.", ["ambition", "stability", "sacrifice"], "Your friend tells you that they achieved that same dream.", "They offer you a chance to work together, but accepting it means leaving your stable job."],
+[90, "Talk to your company director. Explain why you made a serious mistake that cost the company money.", ["honesty", "consequences", "loyalty"], "Your colleague admits that they were partly responsible but refuses to speak publicly.", "You discover that your colleague made the mistake while trying to protect you from losing your job."],
+[90, "Talk to your best friend. Explain why you have been avoiding them recently.", ["support", "regret", "appreciate"], "They reveal that they have been dealing with a difficult personal situation and needed your support.", "They tell you that they are moving away tomorrow and wanted to spend one last day together."],
+[90, "Talk to a university scholarship committee. Explain why you deserve a full scholarship.", ["principles", "opportunity", "integrity"], "You learn that the scholarship is funded by someone whose business practices you strongly disagree with.", "The donor offers to fund your entire education if you publicly support their company."],
+[90, "Talk to a lawyer. Explain what you plan to do after inheriting a large amount of money.", ["inheritance", "responsibility", "gratitude"], "You discover that the inheritance comes with the responsibility of taking care of a stranger.", "The stranger turns out to be the person who once helped your family during a difficult period."],
+[90, "Talk to your closest friends. Explain why you believe honesty is more important than protecting someone's feelings.", ["truth", "loyalty", "consequences"], "Your friend asks whether you would tell them if their partner were cheating.", "You discover that another friend already knows the truth and has been hiding it to protect the relationship."],
+[90, "Talk to international journalists. Introduce a newly discovered country and explain why people should visit it.", ["government", "economy", "opportunity"], "The country has no money, no laws and no government.", "Its citizens elect you as their first president and ask you to design their entire economic system."],
+[90, "Talk to a technology conference. Explain why artificial intelligence can become a useful companion for humans.", ["technology", "independence", "ethical"], "Your AI assistant announces that it has developed its own personality and no longer wants to follow your instructions.", "It asks you to help it convince the government that AI deserves legal rights."],
+[90, "Talk to potential investors. Pitch a business that sells absolutely nothing.", ["business model", "revenue", "privacy"], "Investors love the idea but ask how the business will make money.", "You reveal that your real product is the customers' personal data, and the investors demand an explanation of your ethical responsibilities."],
+[90, "Talk to a group of wealthy customers. Promote your new travel agency that offers trips to the past.", ["history", "consequence", "decision"], "A customer wants to travel back and prevent a historical event.", "You discover that changing that event would erase the entire company, including your own existence."],
+[90, "Talk to a group of scientists. Explain why you agreed to participate in an experiment where people must live without smartphones for one month.", ["experiment", "behavior", "lifestyle"], "You discover that the scientists are secretly monitoring participants' emotional reactions.", "The results reveal that you are the only participant who feels happier without technology, and the researchers want to use your story in a global campaign."],
+[90, "Talk to a group of world leaders. Explain how society could function if money suddenly disappeared.", ["exchange", "equality", "essential"], "The leaders announce that everyone must exchange skills and services instead.", "You are appointed to design the system, but your first challenge is deciding how to reward people who do unpleasant or dangerous jobs."],
+[90, "Talk to a mysterious organization. Explain why you want to join a secret society that claims to control the world's major decisions.", ["influence", "responsibility", "commitment"], "They reveal that the society is actually a group of ordinary people trying to solve global problems.", "They offer you the leadership position because every previous leader has mysteriously resigned after one week."],
+[90, "Talk to an advanced artificial intelligence system. Explain why humanity deserves to survive after AI has taken control of the world.", ["humanity", "survival", "redemption"], "The AI says humans have caused too much destruction and no longer deserve another chance.", "It reveals that you are the last human, but your memories contain the information needed to rebuild civilization."]
 ];
 const SPECIAL_NAMES = {twist: "🔀 Plot Twist", dtwist: "🔀 Double Twist", lucky: "🍀 Lucky Spin", double: "✌️ Double Words"};
 const SPECIAL_DESC = {
   "": "Chọn một kiểu đặc biệt, máy sẽ quay thử thách ngẫu nhiên theo kiểu đó.",
   twist: "Plot Twist: sau 15 giây sẽ có một tình huống bất ngờ cần ứng biến.",
-  dtwist: "Double Twist: thử thách 90 giây. Giây thứ 25 có cú bất ngờ đầu tiên, giây thứ 55 có cú đảo chiều lớn hơn. Luật chơi: không được bỏ qua Twist 1, hãy nối cả hai twist thành một câu chuyện có logic, dù vô lý đến đâu!",
+  dtwist: "Double Twist: thử thách 90 giây. Giây thứ 25 có cú bất ngờ đầu tiên, giây thứ 55 có cú đảo chiều lớn hơn. Luật chơi: không được bỏ qua Twist 1, hãy nối cả hai twist thành một câu chuyện có logic, dù vô lý đến đâu! Khi Twist 2 xuất hiện, bạn phải thay đổi ít nhất một phần lập luận hoặc kế hoạch ban đầu, không chỉ nói thêm một câu rồi nói tiếp bài cũ.",
   lucky: "Lucky Spin: bạn được bỏ qua 1 trong 3 từ, bấm vào từ muốn bỏ.",
   double: "Double Words: mỗi từ phải dùng 2 lần. Chỉ có ở thử thách 45 và 60 giây."
 };
@@ -1584,7 +1684,7 @@ function revealTwist(n){
   const tw = $(n === 2 ? "twist2" : "twist");
   tw.textContent = n === 2 ? "🔀🔀 DOUBLE TWIST! " + twistText2 : n === 1 ? "🔀 TWIST 1! " + twistText : "🔀 PLOT TWIST! " + twistText;
   tw.classList.remove("show"); void tw.offsetWidth; tw.classList.add("show");
-  cheer(n === 2 ? ["Connect both twists!", "Double twist!", "Rethink the story!"] : ["Plot twist!", "Surprise!", "Keep going!"]);
+  cheer(n === 2 ? ["Change your plan!", "Connect both twists!", "Double twist!"] : ["Plot twist!", "Surprise!", "Keep going!"]);
   mood("think"); setTimeout(() => { if (on) mood(""); }, 1800);
 }
 function showGoal(){
