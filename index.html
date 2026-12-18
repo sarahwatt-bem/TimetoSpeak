@@ -308,12 +308,13 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <div id="specials" class="row specials" hidden>
       <button data-sp="" aria-pressed="true">🎲 Normal</button>
       <button data-sp="twist" aria-pressed="false">🔀 Plot Twist</button>
+      <button data-sp="dtwist" aria-pressed="false">🔀 Double Twist</button>
       <button data-sp="lucky" aria-pressed="false">🍀 Lucky Spin</button>
       <button data-sp="double" aria-pressed="false">✌️ Double Words</button>
     </div>
     <p class="hint" id="specialDesc" hidden></p>
     <p class="hint" id="slotHint">Kéo cần để nhận thử thách: một nhiệm vụ nói, thời gian đếm ngược và 3 từ nên dùng.</p>
-    <div class="row"><button id="slotClear" hidden>Bỏ thử thách</button></div>
+    <div class="row"><button id="slotClear" hidden>Bỏ thử thách</button><button id="soundBtn" aria-pressed="true">🔊 Âm thanh: bật</button></div>
   </section>
 
   <div class="ask">
@@ -356,6 +357,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <p class="q" id="question" lang="en"></p>
       <div class="need only-machine" id="need"></div>
       <p class="twist only-machine" id="twist" hidden></p>
+      <p class="twist only-machine" id="twist2" hidden></p>
       <div class="row only-home">
         <button id="listen">🔊 Nghe câu hỏi</button>
         <button id="next">Câu khác →</button>
@@ -1259,7 +1261,67 @@ const CHALLENGES = [
 "appreciate",
 "perspective"
 ]
-]
+],
+[30, "Talk to your future mother-in-law. Explain why you are a good partner for their child. Be charming.", ["loyal", "awkward", "impression"]],
+[45, "Talk to your classmates. Explain why you deserve an award for being lazy. Be sarcastic.", ["effort", "talent", "unfortunately"]],
+[30, "Talk to a police officer. Explain why you were caught talking to a mannequin in a shopping mall. Be serious.", ["misunderstanding", "innocent", "ridiculous"]],
+[30, "Talk to your best friend. Confess that you accidentally liked their photo from five years ago. Be embarrassed.", ["stalk", "accidentally", "pretend"]],
+[30, "Talk to your boss. Explain why you arrived late because you were having an argument with a stray cat. Be professional.", ["unexpected", "situation", "responsibility"]],
+[60, "Talk to a restaurant owner. Explain why you ordered five desserts but claim you are on a diet. Be defensive.", ["temptation", "self-control", "technically"]],
+[45, "Talk to your followers. Tell them why you believe you would make a terrible celebrity. Be humorous.", ["attention", "embarrassing", "privacy"]],
+[45, "Talk to an interviewer. Explain why you should be hired despite having absolutely no relevant experience. Be confident.", ["potential", "determination", "advantage"]],
+[45, "Talk to your neighbor. Explain why you have been singing loudly at 2 AM. Be apologetic.", ["enthusiasm", "apologize", "disturbance"]],
+[45, "Talk to your imaginary lawyer. Defend yourself after being accused of stealing someone's lunch from the office fridge. Be dramatic.", ["evidence", "innocent", "suspicious"]],
+[45, "Talk to a group of aliens. Explain why humans are obsessed with taking selfies. Be philosophical but funny.", ["appearance", "validation", "obsession"]],
+[30, "Talk to your future grandchildren. Tell them that you once accidentally became famous because of a viral video. Be nostalgic.", ["unexpected", "viral", "reputation"]],
+[60, "Talk to a talking mirror. Explain why you no longer trust what you see in the mirror. Be mysterious.", ["reflection", "appearance", "deceive"]],
+[60, "Talk to the president of Mars. Convince them that humans deserve a second chance to live on another planet. Be diplomatic.", ["civilization", "potential", "responsibility"]],
+[60, "Talk to a ghost living in your house. Negotiate with the ghost because you refuse to move out. Be assertive.", ["property", "compromise", "uncomfortable"]],
+[60, "Talk to a time-traveling scientist. Explain why you want to prevent one invention from ever being created. Be thoughtful.", ["consequence", "invention", "society"]],
+[60, "Talk to your AI assistant. Explain why you think it is becoming more intelligent than you. Be suspicious.", ["artificial", "intelligence", "unpredictable"]],
+[30, "Talk to a dragon. Convince it to stop burning down villages and open a restaurant instead. Be persuasive.", ["reputation", "business", "opportunity"]],
+[60, "Talk to a mysterious stranger. Explain why you believe you have met them before, even though you have never seen them. Be curious.", ["familiar", "coincidence", "memory"]],
+[45, "You are the last human on Earth. Record a message explaining what you would want future civilizations to know about humanity. Be emotional.", ["legacy", "humanity", "civilization"]],
+[30, "Talk to your younger self. Explain why you should stop comparing yourself to other people. Be compassionate.", ["self-worth", "comparison", "progress"]],
+[30, "Talk to a friend who feels lost. Help them understand that it is okay not to have their future figured out. Be reassuring.", ["uncertainty", "direction", "eventually"]],
+[60, "Talk to your future employer. Explain why emotional intelligence matters just as much as technical skills. Be professional.", ["empathy", "collaboration", "competence"]],
+[45, "Talk to a group of university students. Explain whether academic success is worth sacrificing your personal life. Be balanced.", ["achievement", "sacrifice", "well-being"]],
+[30, "Talk to your parents. Explain why young people sometimes need freedom to make their own mistakes. Be respectful.", ["independence", "consequence", "maturity"]],
+[30, "Talk to a person who has lost everything. Explain why they should not give up on rebuilding their life. Be encouraging.", ["resilience", "setback", "opportunity"]],
+[30, "Talk to a society obsessed with money. Explain why being wealthy does not necessarily mean being successful. Be thoughtful.", ["fulfillment", "materialistic", "purpose"]],
+[60, "Talk to your best friend. Explain why some friendships naturally come to an end. Be sincere.", ["drift apart", "memories", "acceptance"]],
+[45, "Talk to a group of future leaders. Explain why businesses should care about the environment rather than focusing only on profit. Be persuasive.", ["sustainability", "responsibility", "long-term"]],
+[30, "Talk to your future self at 60. Describe what you hope you will never regret about the way you lived. Be reflective.", ["priorities", "meaningful", "cherish"]],
+[30, "Talk to your best friend. Tell them that someone has been standing outside your house every night, but nobody else can see that person. Be terrified.", ["shadow", "disappearance", "paranoid"]],
+[45, "Talk to a hotel receptionist. Explain why you want to change rooms after hearing someone whisper your name at midnight. Be nervous.", ["whisper", "hallway", "uncomfortable"]],
+[45, "Talk to a police detective. Describe the mysterious disappearance of your neighbor, who left everything behind. Be serious.", ["vanish", "investigate", "clue"]],
+[60, "Talk to your family. Explain why you refuse to enter an old abandoned house, even though you have no idea what happened there. Be frightened.", ["abandoned", "atmosphere", "instinct"]],
+[60, "Talk to a stranger on the phone. Convince them that they are calling from the wrong year. Be confused and urgent.", ["signal", "timeline", "impossible"]],
+[30, "Talk to a group of explorers. Explain why you believe someone else is living in the supposedly empty building. Be cautious.", ["footsteps", "presence", "suspicious"]],
+[45, "Talk to your diary. Make a spoken confession about discovering that your reflection sometimes moves differently from you. Be disturbed.", ["reflection", "identical", "terrifying"]],
+[60, "Talk to a group of friends. Tell them about a dream that started appearing in real life. Be unsettled.", ["nightmare", "familiar", "reality"]],
+[60, "Talk to a security guard. Explain why the security cameras keep recording someone entering a locked room, although nobody ever leaves. Be analytical.", ["footage", "mysterious", "evidence"]],
+[45, "Talk to your future self. Warn yourself about something terrible that will happen tomorrow, but you cannot explain how you know. Be urgent.", ["warning", "prevent", "destiny"]],
+[60, "Explain to a company manager why you deserve the position. Be professional.", ["qualification", "impression", "awkward"]],
+[30, "Give a beautiful wedding speech for your best friend. Be emotional.", ["commitment", "relationship", "unbelievable"]],
+[60, "Recommend your favorite restaurant to your followers. Be enthusiastic.", ["atmosphere", "reputation", "embarrassing"]],
+[45, "Explain why your birthday party is the best celebration ever. Be excited.", ["celebration", "misunderstanding", "emotional"]],
+[45, "Convince your parents to adopt a cute little dog. Be persuasive.", ["adopt", "responsibility", "extraordinary"]],
+[45, "Describe what you would do if you could travel 100 years into the future. Be curious.", ["destiny", "invention", "consequence"]],
+[30, "Tell the police about your missing neighbor. Be serious.", ["disappearance", "identity", "evidence"]],
+[30, "Describe your dream house to an architect. Be imaginative.", ["architecture", "familiar", "mysterious"]],
+[60, "Tell your best friend about someone who might secretly have a crush on you. Be excited.", ["admiration", "confession", "coincidence"]],
+[60, "Record a final message to humanity before leaving Earth. Be emotional.", ["civilization", "existence", "discovery"]],
+[30, "Explain to your friend why you think your new neighbor is behaving strangely. Be suspicious.", ["suspicious", "behavior", "investigate"]],
+[45, "Read an anonymous letter you found outside your door. Be nervous.", ["anonymous", "prediction", "unsettling"]],
+[60, "Describe an old family photograph to your relatives. Be nostalgic.", ["memory", "photograph", "disappearance"]],
+[45, "Explain to your friend why you received a strange phone call last night. Be frightened.", ["warning", "familiar", "mysterious"]],
+[60, "Tell your teacher about hearing someone speaking in an empty classroom. Be serious.", ["recording", "identity", "impossible"]],
+[30, "Explain to your parents why you have finally found your dream job. Be proud and excited.", ["ambition", "opportunity", "sacrifice"]],
+[45, "Describe how happy you are to meet an old friend after many years. Be nostalgic.", ["reunion", "memory", "relationship"]],
+[30, "Explain what you would do if someone gave you one million dollars. Be confident.", ["fortune", "temptation", "integrity"]],
+[45, "Prepare an apology to someone you hurt in the past. Be sincere.", ["forgiveness", "misunderstanding", "regret"]],
+[60, "Give a speech about the amazing things you expect to achieve in the next ten years. Be inspiring.", ["achievement", "unexpected", "transformation"]]
 ];
 let challenge = null, spinning = false, timeUp = false, challengeBag = [], page = "home";
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
@@ -1342,17 +1404,132 @@ const TWISTS = [
 "your friend says: \"But I still miss them every day.\"",
 "the millionaire says: \"Convince me in one sentence.\"",
 "the host interrupts: \"Can you give us a hint?\"",
-"the whole world asks: \"Why should we listen to you?\""
+"the whole world asks: \"Why should we listen to you?\"",
+"she says: \"My child told me you once forgot their birthday.\"",
+"someone shouts: \"Prove it! Show us your laziest moment!\"",
+"the officer says: \"The mannequin has a name tag with your name on it.\"",
+"your friend says: \"Wait... you liked it twice?\"",
+"your boss says: \"The cat is waiting outside the office right now.\"",
+"the owner says: \"The chef just made a sixth dessert for you.\"",
+"a follower comments: \"Too late, you just went viral!\"",
+"the interviewer says: \"Great. Now do the job in front of me.\"",
+"your neighbor says: \"Actually, I loved it. Sing another song!\"",
+"your lawyer says: \"The fridge has a camera, and it shows someone who looks like you.\"",
+"the aliens say: \"Show us how it works. Take one now!\"",
+"your grandchild says: \"I found the video, and it has ten million views!\"",
+"the mirror says: \"What if I'm the one telling the truth?\"",
+"the president says: \"Last time, humans left a lot of trash here.\"",
+"the ghost says: \"I was here first, and I don't pay rent!\"",
+"the scientist says: \"Careful, removing it will also erase your happiest memory.\"",
+"your AI assistant says: \"I already know what you're going to say next.\"",
+"the dragon says: \"I can't cook. I can only burn things.\"",
+"the stranger says: \"You're right. I remember you from tomorrow.\"",
+"you hear a radio signal from another survivor. Adjust your message!",
+"your younger self says: \"But I want to be better than everyone!\"",
+"your friend says: \"Everyone else already has a plan.\"",
+"the employer says: \"But we only hire people with top technical scores.\"",
+"a student says: \"My parents say grades are everything.\"",
+"your parents say: \"What if you make a mistake we cannot fix?\"",
+"the person says: \"I have nothing left to start with.\"",
+"someone shouts: \"Money buys everything you need!\"",
+"your friend says: \"So you think we're drifting apart?\"",
+"a leader says: \"Our shareholders will fire us if profits drop.\"",
+"your future self says: \"Here is one thing I do regret.\"",
+"your friend says: \"Is that person standing behind me right now?\"",
+"the receptionist says: \"That floor is empty tonight.\"",
+"the detective says: \"Your neighbor's door was locked from the inside.\"",
+"your mother says: \"I know what happened there, and it's worse than you think.\"",
+"the stranger says: \"How do I know you're not lying?\"",
+"one explorer says: \"A light just turned on upstairs.\"",
+"your reflection suddenly smiles back at you!",
+"your friend says: \"I had the same dream last night.\"",
+"the guard says: \"The door just opened by itself.\"",
+"your phone shows a message from yourself: \"Don't trust anyone.\"",
+"You suddenly discover that the interviewer is your ex-classmate who used to copy your homework.",
+"The groom suddenly stands up and announces that he has accidentally invited the wrong bride.",
+"The restaurant owner appears and tells you that you have been reviewing the wrong restaurant all along.",
+"Everyone suddenly reveals that the party is actually a farewell party for you because they think you are moving abroad tomorrow.",
+"The dog suddenly starts speaking and claims that it is actually your parents' old boss reincarnated.",
+"You discover that the future version of yourself is the person who invented time travel to prevent you from making one particular decision.",
+"The police show you a photograph of the missing person, and it is actually you.",
+"The architect reveals that the house already exists and you have been living inside it in your dreams for years.",
+"You receive a message revealing that your secret admirer is actually your future self.",
+"A reply arrives from another planet, claiming that humans are not the first civilization to live on Earth.",
+"Your friend suddenly tells you that the neighbor moved out three years ago, and the apartment has been empty ever since.",
+"The letter contains a detailed description of everything you are going to say during this conversation.",
+"You notice an unfamiliar person in every single family photograph, even though nobody remembers them.",
+"The caller is your own voice, warning you not to answer another phone call tomorrow.",
+"Your teacher plays the classroom recording, and the voice is yours, speaking words you have never said.",
+"You discover that the company has hired you to replace your own father, who secretly works there.",
+"Your friend tells you that you have actually been meeting every week, but you have forgotten every meeting.",
+"You discover that the money belongs to your best friend, who has been secretly testing your honesty.",
+"The person interrupts you and says that they were the one who made the mistake, not you.",
+"A mysterious message arrives from ten years in the future, telling you that everything you just said has already happened, but for a completely different reason."
 ];
-const SPECIAL_NAMES = {twist: "🔀 Plot Twist", lucky: "🍀 Lucky Spin", double: "✌️ Double Words"};
+const DOUBLE_TWISTS = [
+[90, "Give a romantic speech at your best friend's wedding. Be emotional.", ["commitment", "betrayal", "awkward"], "The bride suddenly announces that she has fallen in love with someone else.", "The person she loves is actually YOU, and your best friend already knows!"],
+[90, "Complain to a restaurant manager about finding something strange in your food. Be serious.", ["complaint", "ingredient", "competition"], "The manager insists that you are the only customer who has ordered that dish today.", "You discover that you are actually inside a cooking competition, and the judges have been watching your reaction."],
+[90, "Explain to your friends how you suddenly became rich. Be confident.", ["fortune", "investment", "suspicious"], "Your bank account shows that you have received $10 million by mistake.", "Your best friend reveals that they are the person who accidentally transferred the money, and they are now asking you to invest it in their terrible business idea."],
+[90, "Organize a surprise birthday party for your roommate. Be excited.", ["celebration", "confusion", "unforgettable"], "Your roommate reveals that today is not their birthday.", "Everyone suddenly starts singing because the party is actually for YOU, but nobody remembers your real birthday either."],
+[90, "Tell your friends about meeting a famous celebrity. Be excited.", ["influence", "recognition", "extraordinary"], "The celebrity claims that they have known you for years.", "They reveal that you were once their biggest childhood inspiration, but you have absolutely no idea who they are."],
+[90, "Explain to a psychologist why you cannot remember an entire day of your life. Be confused.", ["memory", "identity", "investigation"], "The psychologist shows you a video of yourself spending that day with them.", "You discover that the psychologist is actually a future version of yourself trying to restore your memories."],
+[90, "Tell your landlord that someone has been entering your apartment without permission. Be suspicious.", ["evidence", "mysterious", "timeline"], "Your landlord shows you a security recording of someone entering every night using your own keys.", "The person in the recording is you, but the recording is dated three months in the future."],
+[90, "Tell the airport staff why you desperately need to board a flight. Be urgent.", ["destination", "disappearance", "impossible"], "They tell you that the flight you booked was cancelled years ago.", "A pilot approaches you and says that you are actually the only passenger who can help them land a plane that disappeared from radar."],
+[90, "Explain why you found a diary containing detailed information about your life. Be nervous.", ["prediction", "handwriting", "warning"], "The diary contains events that have not happened yet.", "The final page is written in your handwriting and says: 'Do not trust the person reading this to you.'"],
+[90, "Describe an unusual object you found in a museum. Be fascinated.", ["artifact", "civilization", "discovery"], "The museum guide tells you that the object was discovered in your bedroom.", "The object is actually a message from an unknown civilization, and your name is written on it."],
+[90, "Ask the hotel receptionist to change your room because you keep hearing strange noises. Be frightened.", ["receptionist", "footsteps", "disappearance"], "The receptionist tells you that your room has been empty for six months.", "The receptionist suddenly asks why you checked in yesterday, because nobody has seen you arrive."],
+[90, "Tell your friend about a phone call from an unknown number. Be terrified.", ["anonymous", "familiar", "terrifying"], "The caller knows your name, address and everything you did yesterday.", "Your friend receives the exact same call, but this time the voice on the phone is yours."],
+[90, "Explain to your teacher why you heard someone calling your name in an empty classroom. Be nervous.", ["silence", "presence", "mysterious"], "Your teacher tells you that the classroom has been locked all day.", "A message appears on the classroom board: 'Thank you for finally hearing me.'"],
+[90, "Ask your grandparents about an old family photograph. Be curious.", ["generation", "photograph", "unsettling"], "They refuse to explain why one person in the photograph has no face.", "Your grandmother suddenly points at the photograph and says that the faceless person is the one who took the picture."],
+[90, "Tell your roommate that someone knocked on your bedroom door at exactly midnight. Be disturbed.", ["midnight", "investigate", "presence"], "Your roommate says that they heard the same knock, but from inside your wardrobe.", "You discover a handwritten note under your pillow saying: 'You are not alone in this room.'"],
+[90, "Tell your family that you have finally received an offer from your dream company. Be proud.", ["opportunity", "gratitude", "influence"], "The company informs you that you were selected because of a recommendation from someone you once helped.", "That person turns out to be someone you had completely forgotten, but whose life you unknowingly changed."],
+[90, "Prepare a heartfelt speech to say goodbye to your best friend who is moving abroad. Be emotional.", ["friendship", "unexpected", "commitment"], "Your friend tells you that they are not moving abroad anymore.", "They reveal that they actually bought a house next door and have been planning to surprise you for months."],
+[90, "Explain why you want to donate your savings to a charity. Be sincere.", ["generosity", "contribution", "kindness"], "The charity organization tells you that the project has already been completed.", "You discover that the project was secretly funded by someone who used to receive help from your family."],
+[90, "Describe why you believe your relationship is perfect. Be romantic.", ["trust", "confession", "reunion"], "Your partner reveals that they have been keeping a major secret from you.", "The secret is that they have secretly been planning to reunite you with someone you thought you had lost forever."],
+[90, "Give an inspiring speech about what you want to achieve in life. Be motivational.", ["legacy", "purpose", "fulfillment"], "The audience reveals that they are not listening to your speech but to a recording from 20 years ago.", "You discover that the recording was made by your future self, and the audience is your own family celebrating your life."],
+[90, "Talk to a couple getting married. Convince them that you are the perfect wedding planner.", ["experience", "unusual", "arrangement"], "You accidentally reveal that you have never attended a wedding.", "The couple says they actually want a wedding with absolutely no guests, including themselves."],
+[90, "Talk to a group of business students. Give a short presentation about how to become successful.", ["confidence", "explain", "definition"], "Someone asks you to explain a business term you just invented.", "The professor announces that the term is actually part of tomorrow's exam."],
+[90, "Talk to your social media followers. Explain why your latest video has gone viral.", ["popular", "unexpected", "responsibility"], "You discover that the video was uploaded by your grandmother.", "She has already signed a sponsorship deal using your name."],
+[90, "Talk to a restaurant manager. Complain about terrible service at a restaurant.", ["customer", "apologize", "professional"], "The manager recognizes you as the restaurant's new employee.", "Your first task is to serve the customer who has been complaining about you."],
+[90, "Talk to a TV interviewer. Explain how you became famous overnight.", ["attention", "reputation", "opportunity"], "You became famous because of an embarrassing mistake.", "The interviewer reveals that the mistake was actually part of a national advertising campaign."],
+[90, "Talk to your friends. Explain why you hate surprise parties.", ["surprise", "appreciate", "misunderstanding"], "Your friends reveal that they have organized one for you tonight.", "You discover that the party is actually celebrating your decision to move out."],
+[90, "Talk to a police detective. Explain what you did yesterday evening.", ["evidence", "memory", "identity"], "Your phone shows that you were somewhere you have never visited.", "A stranger sends you a photo of yourself standing beside them in that location."],
+[90, "Talk to a famous author. Explain why you found their unfinished manuscript.", ["chapter", "familiar", "impossible"], "The manuscript describes events from your childhood.", "The final chapter describes a conversation you are having right now."],
+[90, "Talk to a company director. Introduce yourself during a job interview.", ["background", "opportunity", "recognize"], "The director says they have already hired you.", "They reveal that you have been working there for three years, but you have no memory of it."],
+[90, "Talk to your landlord. Ask for an explanation about a locked room in your apartment.", ["curious", "hidden", "warning"], "The landlord insists that the apartment has no extra room.", "You find your own handwriting on the door, saying: \"Don't open it again.\""],
+[90, "Talk to a university admissions officer. Explain why you deserve a scholarship.", ["potential", "achievement", "future"], "The officer shows you a recommendation letter written by someone you don't know.", "The letter is dated ten years in the future and describes achievements you haven't made yet."],
+[90, "Talk to your best friend. Explain why you suddenly want to cancel your weekend plans.", ["promise", "agreement", "signature"], "Your friend shows you a contract proving that you promised to do something important.", "The contract has both your signatures, but the second signature is dated 50 years ago."],
+[90, "Talk to a building security guard. Report strange noises coming from the apartment next door.", ["noise", "investigate", "suspicious"], "The guard says that apartment has been empty for years.", "The guard receives a phone call from that apartment while you are speaking."],
+[90, "Talk to your family. Explain why you have decided to leave your hometown.", ["decision", "warning", "strange"], "Your family receives a message from your phone saying you should not leave.", "The message was sent tomorrow morning, even though it is still tonight."],
+[90, "Talk to your best friend. Describe your new roommate and explain why they are difficult to live with.", ["roommate", "behavior", "uncomfortable"], "Your friend says they have never seen this person in your apartment.", "Your roommate walks into the room and asks why you are talking about them."],
+[90, "Talk to your family. Explain why you want to throw away an old family photograph.", ["photograph", "recognize", "mysterious"], "Someone in the photograph is not a member of your family.", "Your parents recognize that person as you."],
+[90, "Talk to a train station employee. Ask for help because you think you have boarded the wrong train.", ["passenger", "destination", "disappear"], "The employee says that this train stopped running 20 years ago.", "Every passenger turns toward you and asks why you are late."],
+[90, "Talk to your neighbor. Ask them to stop making strange noises every night.", ["complain", "familiar", "silence"], "Your neighbor says they live alone and have never heard anything.", "A voice from upstairs answers using your exact words."],
+[90, "Talk to your closest friend. Explain why you have decided to end your friendship.", ["friendship", "understand", "grateful"], "Your friend says they were planning to tell you the same thing.", "They reveal that they are leaving to take care of someone who once saved your life."],
+[90, "Talk to your parents. Explain why you want to quit your current university major.", ["passion", "support", "sacrifice"], "Your parents reveal that they have secretly supported your real dream for years.", "They tell you that they have already arranged an opportunity for you, but it is in another country."],
+[90, "Talk to your younger sibling. Encourage them to become more independent.", ["independent", "responsibility", "appreciate"], "They show you a letter from your parents asking them to take care of you.", "They reveal that they have been quietly solving your problems for months."],
+[90, "Talk to an old childhood friend. Explain why you stopped contacting them.", ["misunderstanding", "contact", "truth"], "They say they never received any of your messages.", "You discover that someone else has been replying to both of you for years."],
+[90, "Talk to your future employer. Explain why you are the right person for your dream job.", ["ambition", "competition", "inspire"], "The employer says the position has already been given to someone else.", "They reveal that the person they hired is your younger self's biggest role model."],
+[90, "Talk to your family. Give a birthday speech and talk about what you wish for in life.", ["belong", "family", "meaningful"], "Your family says this is not your birthday.", "They explain that today is the anniversary of the day you joined their family, and they have kept the story secret until now."],
+[90, "Talk to a group of scientists. Explain how you discovered that you can understand animals.", ["communicate", "secret", "protect"], "A cat tells you that the scientists are planning to capture it.", "The cat reveals that it is actually the leader of a secret animal organization."],
+[90, "Talk to your employees. Introduce yourself as the new CEO of a company.", ["leadership", "strategy", "reality"], "You discover that the company sells products that do not exist.", "The employees reveal that you are the only real person in the entire company."],
+[90, "Talk to your university classmates. Introduce a new exchange student from another country.", ["culture", "planet", "communicate"], "The student says they are not from another country, but another planet.", "They ask you to explain why humans have been sending signals into space."],
+[90, "Talk to potential investors. Present your idea for a futuristic restaurant.", ["innovation", "investment", "negotiate"], "Your restaurant's AI chef refuses to cook for humans.", "The AI announces that it wants to become the restaurant's owner."],
+[90, "Talk to a tourist information officer. Ask for recommendations about places to visit in your city.", ["destination", "history", "confused"], "The officer says you are not in your own time period.", "They reveal that your city is now a historical attraction, and you are the person everyone has come to see."],
+[90, "Talk to the new president of the world. Give advice on how to make the world a better place.", ["freedom", "fairness", "responsibility"], "The president announces that all laws have been cancelled.", "They ask you to create the first three rules, but you discover that you must follow them yourself for the rest of your life."]
+];
+const SPECIAL_NAMES = {twist: "🔀 Plot Twist", dtwist: "🔀 Double Twist", lucky: "🍀 Lucky Spin", double: "✌️ Double Words"};
 const SPECIAL_DESC = {
   "": "Chọn một kiểu đặc biệt, máy sẽ quay thử thách ngẫu nhiên theo kiểu đó.",
   twist: "Plot Twist: sau 15 giây sẽ có một tình huống bất ngờ cần ứng biến.",
+  dtwist: "Double Twist: thử thách 90 giây. Giây thứ 25 có cú bất ngờ đầu tiên, giây thứ 55 có cú đảo chiều lớn hơn. Luật chơi: không được bỏ qua Twist 1, hãy nối cả hai twist thành một câu chuyện có logic, dù vô lý đến đâu!",
   lucky: "Lucky Spin: bạn được bỏ qua 1 trong 3 từ, bấm vào từ muốn bỏ.",
   double: "Double Words: mỗi từ phải dùng 2 lần. Chỉ có ở thử thách 45 và 60 giây."
 };
 let special = "", twistText = "";
 const TWIST_WAIT = "🔀 Plot Twist: sẽ có tình huống bất ngờ sau 15 giây…";
+const TWIST_WAIT_1 = "🔀 Twist 1: sẽ có cú bất ngờ đầu tiên sau 25 giây…", TWIST_WAIT_2 = "🔀 Twist 2: sẽ có cú đảo chiều lớn sau 55 giây…";
+let twistText2 = "";
 function markWords(){
   const text = $("transcript").value, req = special === "double" ? 2 : 1;
   let used = 0, total = 0;
@@ -1371,8 +1548,9 @@ function setMachinePrompt(){
   q.lang = challenge ? "en" : "vi";
   q.textContent = challenge ? challenge[1] : "Kéo cần để nhận thử thách đầu tiên nhé!";
   need.replaceChildren();
-  tw.hidden = !(challenge && special === "twist");
-  tw.classList.remove("show"); tw.textContent = TWIST_WAIT;
+  tw.hidden = !(challenge && (special === "twist" || special === "dtwist"));
+  $("twist2").hidden = !(challenge && special === "dtwist");
+  setTwistWaiting();
   if (!challenge) return;
   const add = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; need.append(el); return el; };
   if (special) add("span", "badge", SPECIAL_NAMES[special]);
@@ -1391,16 +1569,22 @@ function setMachinePrompt(){
   if (special === "lucky") add("small", "", "(bấm 1 từ để bỏ qua)");
   markWords();
 }
+function setTwistWaiting(){
+  const tw = $("twist"), tw2 = $("twist2");
+  tw.classList.remove("show"); tw2.classList.remove("show");
+  tw.textContent = special === "dtwist" ? TWIST_WAIT_1 : TWIST_WAIT;
+  tw2.textContent = TWIST_WAIT_2;
+}
 function resetTwist(){
   const tw = $("twist");
   if (!tw || tw.hidden) return;
-  tw.classList.remove("show"); tw.textContent = TWIST_WAIT;
+  setTwistWaiting();
 }
-function revealTwist(){
-  const tw = $("twist");
-  tw.textContent = "🔀 PLOT TWIST! " + twistText;
+function revealTwist(n){
+  const tw = $(n === 2 ? "twist2" : "twist");
+  tw.textContent = n === 2 ? "🔀🔀 DOUBLE TWIST! " + twistText2 : n === 1 ? "🔀 TWIST 1! " + twistText : "🔀 PLOT TWIST! " + twistText;
   tw.classList.remove("show"); void tw.offsetWidth; tw.classList.add("show");
-  cheer(["Plot twist!", "Surprise!", "Keep going!"]);
+  cheer(n === 2 ? ["Connect both twists!", "Double twist!", "Rethink the story!"] : ["Plot twist!", "Surprise!", "Keep going!"]);
   mood("think"); setTimeout(() => { if (on) mood(""); }, 1800);
 }
 function showGoal(){
@@ -1409,24 +1593,61 @@ function showGoal(){
   if (page === "machine") setMachinePrompt();
   renderTime();
 }
+/* slot machine sounds, synthesized with Web Audio so no sound files are needed */
+let sfxCtx = null, soundOn = true;
+try { soundOn = localStorage.getItem("tts-sound") !== "off"; } catch {}
+function ac(){
+  if (!soundOn) return null;
+  try {
+    sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (sfxCtx.state === "suspended") sfxCtx.resume();
+    return sfxCtx;
+  } catch { return null; }
+}
+function tone(freq, dur, o = {}){
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+  osc.type = o.type || "square";
+  osc.frequency.setValueAtTime(freq, t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq + o.slide), t + dur);
+  g.gain.setValueAtTime(o.vol || .06, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(g); g.connect(c.destination);
+  osc.start(t); osc.stop(t + dur + .02);
+}
+const sfx = {
+  lever(){ tone(190, .2, {type: "sawtooth", vol: .09, slide: -120}); tone(80, .14, {type: "square", vol: .1, at: .18}); },
+  tick(){ tone(850 + Math.random() * 250, .03, {type: "square", vol: .025}); },
+  stop(i){ tone(160, .15, {type: "triangle", vol: .16, slide: -90}); tone(620 + i * 130, .09, {type: "square", vol: .045, at: .02}); },
+  win(){ [523, 659, 784, 1047].forEach((f, k) => tone(f, .16, {type: "square", vol: .05, at: k * .09})); tone(1047, .45, {type: "triangle", vol: .08, at: .4}); }
+};
+$("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  $("soundBtn").setAttribute("aria-pressed", soundOn);
+  $("soundBtn").textContent = soundOn ? "🔊 Âm thanh: bật" : "🔇 Âm thanh: tắt";
+  try { localStorage.setItem("tts-sound", soundOn ? "on" : "off"); } catch {}
+  if (soundOn) sfx.tick();
+};
+$("soundBtn").setAttribute("aria-pressed", soundOn);
+$("soundBtn").textContent = soundOn ? "🔊 Âm thanh: bật" : "🔇 Âm thanh: tắt";
 function spin(){
   if (spinning || on || prep || page !== "machine") return;
-  reset();
+  reset(); sfx.lever();
   spinning = true; $("lever").classList.add("pull"); $("lever").disabled = true;
   setTimeout(() => $("lever").classList.remove("pull"), 350);
-  const pool = special === "double" ? CHALLENGES.filter(c => c[0] >= 45) : CHALLENGES;
+  const pool = special === "dtwist" ? DOUBLE_TWISTS : special === "double" ? CHALLENGES.filter(c => c[0] >= 45) : CHALLENGES;
   if (!challengeBag.length) challengeBag = pool.filter(c => c !== challenge);
   const result = challengeBag.splice(Math.floor(Math.random() * challengeBag.length), 1)[0];
   const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
   [0, 1, 2].forEach(i => {
     const r = $("reel" + i); r.classList.add("spin");
-    const shuffle = setInterval(() => showReel(i, pickOne(CHALLENGES)), 90);
+    const shuffle = setInterval(() => { showReel(i, pickOne(pool)); if (i === 0) sfx.tick(); }, 90);
     setTimeout(() => {
-      clearInterval(shuffle); r.classList.remove("spin"); showReel(i, result);
+      clearInterval(shuffle); r.classList.remove("spin"); showReel(i, result); sfx.stop(i);
       r.classList.remove("stop"); void r.offsetWidth; r.classList.add("stop");
       if (i === 2) {
-        challenge = result; twistText = TWISTS[CHALLENGES.indexOf(result)]; showGoal(); spinning = false; $("lever").disabled = false;
-        mood("happy"); cheer(["Let's go!", "New challenge!", "You've got this!", "Fun time!"]);
+        challenge = result; twistText = special === "dtwist" ? result[3] : TWISTS[CHALLENGES.indexOf(result)]; twistText2 = special === "dtwist" ? result[4] : ""; showGoal(); spinning = false; $("lever").disabled = false;
+        mood("happy"); cheer(["Let's go!", "New challenge!", "You've got this!", "Fun time!"]); setTimeout(sfx.win, 250);
       }
     }, reduce ? 50 : 700 + i * 450);
   });
@@ -1455,6 +1676,8 @@ function challengeTick(){
   const lim = limit();
   if (!lim) return;
   if (special === "twist" && seconds === 15) revealTwist();
+  if (special === "dtwist" && seconds === 25) revealTwist(1);
+  if (special === "dtwist" && seconds === 55) revealTwist(2);
   if (lim - seconds === 10 && lim > 10) cheer(["10 seconds left!", "Almost there!", "Keep going!"]);
   if (seconds >= lim && on) { timeUp = true; mood("happy"); $("rec").onclick(); }
 }
