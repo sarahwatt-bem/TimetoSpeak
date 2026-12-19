@@ -183,6 +183,9 @@ input[type=range]{accent-color:var(--orange)}
 .about-sides .orn{top:17%;width:calc(var(--sw)*.72);transform:rotate(5deg);opacity:.95}
 .about-sides .mouth{top:52%;width:calc(var(--sw)*.92);transform:rotate(6deg)}
 @media (max-width:699px){.about-sides{opacity:.9}.about-sides .sky{display:none}}
+#siteFoot{text-align:center;padding:14px 0 22px;position:relative;z-index:1}
+#siteFoot a{display:inline-block;font:600 .8rem "DM Sans",var(--body);color:#6e2f56;background:rgba(255,255,255,.78);border:1.5px solid #c4609c;border-radius:999px;padding:4px 14px;text-decoration:none}
+#siteFoot a:hover{background:#c4609c;color:#fff}
 /* About Us dialogs: Website info + Privacy Policy */
 .dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px 16px;background:rgba(20,6,14,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto;overscroll-behavior:contain}
 .dlg[hidden]{display:none}
@@ -699,6 +702,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <ol id="history"></ol>
   </details>
 </main>
+<footer id="siteFoot"><a href="privacy.html">Privacy Policy</a></footer>
 <div class="dlg" id="infoDlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
   <div class="dlg-card"><button type="button" class="dlg-x" id="dlgX" aria-label="Close">✕</button><div id="dlgBody"></div></div>
 </div>
