@@ -183,6 +183,36 @@ input[type=range]{accent-color:var(--orange)}
 .about-sides .orn{top:17%;width:calc(var(--sw)*.72);transform:rotate(5deg);opacity:.95}
 .about-sides .mouth{top:52%;width:calc(var(--sw)*.92);transform:rotate(6deg)}
 @media (max-width:699px){.about-sides{opacity:.9}.about-sides .sky{display:none}}
+/* About Us dialogs: Website info + Privacy Policy */
+.dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px 16px;background:rgba(20,6,14,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto;overscroll-behavior:contain}
+.dlg[hidden]{display:none}
+.dlg-card{position:relative;width:100%;max-width:720px;margin:auto 0;background:#1b0d16;border:2px solid #f3a7cf;border-radius:22px;padding:20px 18px 22px;color:#fbe8f2;font:400 .98rem/1.65 "DM Sans",var(--body);box-shadow:0 10px 0 rgba(243,167,207,.25)}
+.dlg-x{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:36px;height:36px;border-radius:50%;border:2px solid #f3a7cf;background:#2a1320;color:#fbe8f2;font:700 1rem/1 "DM Sans",sans-serif;cursor:pointer;z-index:2}
+.dlg-x:hover{background:#f3a7cf;color:#2a1320}
+.dlg-card h2{font:800 1.35rem/1.2 "Unbounded","Baloo 2",system-ui,sans-serif;color:#f7b6d8;margin:0 0 6px;padding-right:44px}
+.pp-date,.site-sub{display:inline-block;margin:0 0 14px;padding:3px 12px;border-radius:999px;background:#3a1b2d;color:#f3c4de;font:600 .8rem "DM Sans",sans-serif}
+.pp-sec{background:#26121e;border:1.5px solid #5b2c47;border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.pp-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:700 1.02rem/1.3 "Unbounded","Baloo 2",system-ui,sans-serif;color:#fff}
+.pp-sec h3 .n{flex:none;display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:#f3a7cf;color:#2a1320;font:800 .85rem "Unbounded",sans-serif}
+.pp-sec p{margin:0 0 8px}
+.pp-sec ul{margin:0 0 8px;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.dlg li{border:0;padding:0;background:none}
+.pp-sec li::marker{color:#f3a7cf}
+.pp-sec b{color:#fff}
+.pp-sub{border-left:3px solid #f3a7cf;background:#1f0f19;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0 0}
+.pp-sub h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:700 .95rem "DM Sans",sans-serif;color:#f7b6d8}
+.pp-sub h4 .l{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#5b2c47;color:#fff;font:800 .8rem "Unbounded",sans-serif}
+.pp-sub p:last-child,.pp-sec p:last-child,.pp-sec ul:last-child{margin-bottom:0}
+.pp-note{background:#3a1b2d;border-radius:10px;padding:8px 12px}
+.pp-contact,.site-tbl{margin:0;display:flex;flex-direction:column;border:1.5px solid #5b2c47;border-radius:12px;overflow:hidden}
+.pp-contact>div,.site-tbl>div{display:flex;gap:14px;padding:8px 12px;border-top:1px solid #5b2c47}
+.pp-contact>div:first-child,.site-tbl>div:first-child{border-top:0}
+.pp-contact dt,.site-tbl dt{flex:0 0 38%;color:#d9b3c6;font-weight:700}
+.pp-contact dd,.site-tbl dd{margin:0;min-width:0;overflow-wrap:anywhere;color:#fff}
+.ph{color:#f3c4de;border-bottom:1.5px dotted #f3a7cf}
+.pp-thanks{text-align:center;margin:16px 0 0;color:#f3c4de}
+.dlg a.lnk,.dlg button.lnk{background:none;border:0;padding:0;color:#f7b6d8;font:inherit;text-decoration:underline;cursor:pointer}
+@media (max-width:480px){.pp-contact>div,.site-tbl>div{flex-direction:column;gap:2px}.pp-contact dt,.site-tbl dt{flex:none}}
 .about-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 28px;margin-top:6px;padding:16px 0 4px;border-top:2px dashed rgba(243,167,207,.55)}
 .soc{display:flex;align-items:center;gap:10px;color:#fbe8f2;font:700 .95rem "DM Sans",var(--body);text-decoration:none}
 .soc img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 2px #f3a7cf,0 3px 0 2px rgba(0,0,0,.6)}
@@ -220,11 +250,21 @@ input[type=range]{accent-color:var(--orange)}
 .login-card small{color:#8a3d6c;font-family:"DM Sans",var(--body);font-size:.8rem;line-height:1.5}
 [data-page="login"] #sub{font-style:italic}
 .login-card .lerr{color:#c0265f;font:600 .85rem "DM Sans",var(--body)}
+.login-card .info{width:100%;margin:2px 0 0;display:flex;flex-direction:column;border:2px solid #f0b8d6;border-radius:6px;background:#fff8fb;text-align:left}
+.login-card .info>div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-top:1px dashed #f0b8d6;font:500 .86rem/1.4 "DM Sans",var(--body)}
+.login-card .info>div:first-child{border-top:0}
+.login-card .info dt{color:#8a3d6c;flex:none}
+.login-card .info dd{margin:0;color:#4a1f3a;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
+.login-card .info dd.mono{font:600 .8rem ui-monospace,Menlo,Consolas,monospace}
+.login-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.login-card .nameform{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.login-card .nameform label{font:700 .85rem "DM Sans",var(--body);color:#6e2f56}
+.login-card .nameform .row{justify-content:flex-start}
 .login-card .welcome-ic{width:230px;max-width:90%;height:auto}
 #huss{position:absolute;left:-46px;top:-46px;pointer-events:none;overflow:visible}
 #huss text{font:600 24px "Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;fill:#b04a88;letter-spacing:.5px}
 .login-card .avatar{width:64px;height:64px;border-radius:50%;border:3px solid #c4609c;object-fit:cover}
-.login-card .mail{color:#8a3d6c;font:500 .9rem "DM Sans",var(--body);overflow-wrap:anywhere}
+.login-card .mail{display:none;color:#8a3d6c;font:500 .9rem "DM Sans",var(--body);overflow-wrap:anywhere}
 #gWrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .login-card button.gbtn{display:flex;align-items:center;gap:10px;background:#fff;color:#3c4043;font:500 1rem "DM Sans",var(--body);border:2px solid #dadce0;border-radius:999px;box-shadow:2px 2px 0 #c4609c;padding:10px 22px}
 .login-card .hello{font-size:1.25rem;font-weight:700;color:#b04a88;overflow-wrap:anywhere}
@@ -237,6 +277,10 @@ input[type=range]{accent-color:var(--orange)}
 [data-page="about"] #title{font-family:"Unbounded","Baloo 2",system-ui,sans-serif;font-weight:800;font-size:clamp(2rem,8vw,3rem);letter-spacing:-.01em;color:#f7b6d8;text-shadow:0 2px 0 #000}
 [data-page="about"] #title span{color:#fff}
 [data-page="about"] #sub{font-family:"DM Sans",var(--body);letter-spacing:.04em;color:#fbe3ef;font-weight:700;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000}
+.about-btns{display:flex;justify-content:center;gap:10px;width:100%}
+button.mini{font:700 .78rem "DM Sans",var(--body);letter-spacing:.02em;color:#fbe8f2;background:rgba(12,6,10,.66);border:2px solid #f3a7cf;border-radius:999px;padding:5px 14px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .15s,background .15s}
+button.mini:hover{background:#f3a7cf;color:#2a1320;transform:translateY(-1px)}
+button.mini:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .about{font:400 1rem/1.65 "DM Sans",var(--body);background:rgba(12,6,10,.66);border:2px solid #f3a7cf;border-radius:22px;padding:16px 18px;color:#fbe8f2;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .about h2{font:800 1.02rem/1.25 "Unbounded","Baloo 2",system-ui,sans-serif;letter-spacing:.01em;color:#f7b6d8;margin:0 0 10px}
 .about p{margin:0 0 8px}
@@ -434,7 +478,20 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
         <img id="avatar" class="avatar" alt="" hidden referrerpolicy="no-referrer">
         <p class="hello" id="hello"></p>
         <p class="mail" id="mail"></p>
-        <button type="button" class="ghost" id="logout">Sign out</button>
+        <dl class="info" id="info">
+          <div><dt>Display name</dt><dd id="iDisplay"></dd></div>
+          <div id="rGoogle"><dt>Google name</dt><dd id="iName"></dd></div>
+          <div><dt>Email</dt><dd id="iMail"></dd></div>
+          <div><dt>Speaker ID</dt><dd id="iId" class="mono"></dd></div>
+          <div id="rSub"><dt>Google ID</dt><dd id="iSub" class="mono"></dd></div>
+          <div><dt>Signed in</dt><dd id="iWhen"></dd></div>
+        </dl>
+        <div class="nameform" id="nameForm" hidden>
+          <label for="nameEdit">New display name</label>
+          <input id="nameEdit" maxlength="30" autocomplete="off" placeholder="Your name">
+          <div class="row"><button type="submit" id="nameSave">Save</button><button type="button" class="ghost" id="nameCancel">Cancel</button></div>
+        </div>
+        <div class="row" id="outBtns"><button type="button" class="ghost" id="editName">Edit name</button><button type="button" class="ghost" id="logout">Sign out</button></div>
       </div>
       <small id="loginNote"></small>
     </form>
@@ -465,6 +522,10 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <!-- to link them later: change <span class="soc"> into <a class="soc" href="https://..."> and write the account name inside .nm -->
       <span class="soc" id="socIg"><img src="data:image/webp;base64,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" alt="Instagram"><span class="nm"></span></span>
       <span class="soc" id="socTh"><img src="data:image/webp;base64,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" alt="Threads"><span class="nm"></span></span>
+      <div class="about-btns">
+        <button type="button" class="mini" id="btnSite">Website</button>
+        <button type="button" class="mini" id="btnPrivacy">Privacy Policy</button>
+      </div>
     </footer>
   </section>
   <section class="only-booth" aria-label="Buồng chụp ảnh">
@@ -638,6 +699,113 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <ol id="history"></ol>
   </details>
 </main>
+<div class="dlg" id="infoDlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
+  <div class="dlg-card"><button type="button" class="dlg-x" id="dlgX" aria-label="Close">✕</button><div id="dlgBody"></div></div>
+</div>
+<template id="tplPolicy"><header class="pp-head">
+  <h2 id="dlgTitle">Privacy Policy</h2>
+  <p class="pp-date">Last Updated: December 19, 2026</p>
+</header>
+
+<article class="pp-sec">
+  <h3><span class="n">1</span>Introduction</h3>
+  <p>Welcome to <b>Time to Speak!</b> Your privacy matters to us. This Privacy Policy explains what information we collect, how we use it, where it is stored, and how you can manage or delete your information when using our website.</p>
+  <p>By using Time to Speak!, you acknowledge the practices described in this Privacy Policy.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">2</span>Information We Collect</h3>
+  <p>Depending on how you use our website, we may collect or process the following information:</p>
+  <div class="pp-sub">
+    <h4><span class="l">A</span>Google Account Information</h4>
+    <p>When you choose to sign in using Google, we may receive basic profile information associated with your Google Account, including:</p>
+    <ul><li>Your name.</li><li>Your email address.</li><li>Your Google profile picture, if provided.</li></ul>
+    <p>This information is obtained through Google's authentication service and is used solely to identify your account, facilitate sign-in, and provide account-related functionality.</p>
+    <p>We do not request access to your Gmail messages, Google Drive files, contacts, or other Google services unless explicitly stated in a separate permission request.</p>
+  </div>
+  <div class="pp-sub">
+    <h4><span class="l">B</span>Speaking Activity and User Content</h4>
+    <p>When you use our speaking features, the website may process or store information such as:</p>
+    <ul><li>Speaking answers and practice history.</li><li>Daily practice streaks.</li><li>Completed speaking challenges.</li><li>Audio recordings created during speaking practice.</li></ul>
+    <p>These features are designed to help you track your learning progress and review your previous practice sessions.</p>
+  </div>
+  <div class="pp-sub">
+    <h4><span class="l">C</span>Technical Information</h4>
+    <p>Our website and hosting infrastructure may automatically process limited technical information, such as browser type, device information, and basic server logs, to maintain website functionality, security, and performance.</p>
+  </div>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">3</span>How We Use Your Information</h3>
+  <p>We use the information collected for the following purposes:</p>
+  <ul><li>To authenticate users and manage account access.</li><li>To personalize the website experience.</li><li>To save and display speaking progress and practice streaks.</li><li>To allow users to review their speaking activities and recordings.</li><li>To maintain, troubleshoot, and improve website functionality.</li><li>To protect the website against unauthorized access and misuse.</li></ul>
+  <p class="pp-note"><b>We do not sell, rent, or use personal information for targeted advertising.</b></p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">4</span>Google Sign-In and Google User Data</h3>
+  <p>Time to Speak! uses Google Sign-In to provide a convenient and secure authentication experience.</p>
+  <p>When you sign in with Google:</p>
+  <ul><li>We access only the basic Google profile information required for authentication, subject to the permissions you grant.</li><li>Your name, email address, and profile picture may be used to identify your account and display your profile.</li><li>We do not use Google user data for advertising, sell it to third parties, or use it to train artificial intelligence or machine learning models.</li><li>We do not share Google user data with third parties except where necessary to provide the application's functionality, comply with legal obligations, or protect security.</li></ul>
+  <p>Our use and transfer of information received from Google APIs will comply with the Google API Services User Data Policy, including its Limited Use requirements.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">5</span>Data Storage and Security</h3>
+  <p>We aim to minimize the amount of personal information we collect and retain.</p>
+  <ul><li><b>Local browser storage:</b> Speaking streaks, answers, and recordings are stored locally in your browser where supported by the website's current functionality.</li><li><b>Authentication information:</b> Information required for Google Sign-In and account management may be processed by our authentication provider.</li><li><b>Technical information:</b> Limited technical data may be processed by our hosting and infrastructure providers.</li></ul>
+  <p>We take reasonable measures to protect information against unauthorized access, loss, alteration, or misuse. However, no method of electronic storage or internet transmission can be guaranteed to be completely secure.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">6</span>Third-Party Services</h3>
+  <p>Time to Speak! may rely on third-party services to operate, including:</p>
+  <ul><li><b>Google Authentication:</b> For account sign-in and identity verification.</li><li><b>Website hosting and infrastructure providers:</b> To host and deliver the website.</li><li><b>Other technical services:</b> Where necessary to support website features.</li></ul>
+  <p>These services may process limited information required to perform their respective functions. Their handling of information is also subject to their own privacy policies and terms.</p>
+  <p>We do not authorize third-party services to use Google user data for unrelated purposes.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">7</span>Data Retention and Deletion</h3>
+  <p>We retain information only for as long as necessary to provide the website's functionality or fulfill legitimate operational and legal requirements.</p>
+  <p>You can manage information stored locally through your browser settings. Clearing your browser's local storage or website data may permanently remove locally stored speaking progress, streaks, and recordings.</p>
+  <p>If you have an account and wish to request the deletion of account-related information, please contact us using the contact details provided below.</p>
+  <p>You may also revoke Time to Speak!'s access to your Google Account through your Google Account security settings.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">8</span>Microphone and Camera Permissions</h3>
+  <p>Some features of Time to Speak! may require access to your device's microphone or camera.</p>
+  <ul><li>Microphone access is requested when you choose to use speaking or recording features.</li><li>Camera access is requested when you choose to use SpeakBooth.</li><li>You can deny or revoke these permissions through your browser settings.</li></ul>
+  <p>These permissions are used only to support the features you choose to access.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">9</span>Children's Privacy</h3>
+  <p>Time to Speak! is intended for general educational use. We do not knowingly collect personal information from children in violation of applicable privacy laws.</p>
+  <p>If you believe that a child has provided personal information without appropriate authorization, please contact us so that we can review the request.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">10</span>Changes to This Privacy Policy</h3>
+  <p>We may update this Privacy Policy from time to time to reflect changes in our website, features, or data-handling practices.</p>
+  <p>Any updates will be published on this page, together with a revised "Last Updated" date.</p>
+  <p>We encourage users to review this page periodically.</p>
+</article>
+
+<article class="pp-sec">
+  <h3><span class="n">11</span>Contact Us</h3>
+  <p>If you have any questions, concerns, or requests regarding this Privacy Policy or your personal information, please contact us:</p>
+  <dl class="pp-contact">
+    <div><dt>Website</dt><dd>Time to Speak!</dd></div>
+    <div><dt>Website URL</dt><dd>https://timetospeak-i3t2.vercel.app/</dd></div>
+    <div><dt>Contact Email</dt><dd data-contact></dd></div>
+  </dl>
+</article>
+
+<p class="pp-thanks">Thank you for being part of Time to Speak!<br><b>Your voice matters, and so does your privacy.</b></p>
+</template>
+
 
 <button class="note-fab" id="noteFab" aria-label="Mở note" aria-expanded="false" aria-controls="notePanel"><img src="data:image/webp;base64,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" alt=""><span>note?</span></button>
 <div class="note-panel" id="notePanel" role="dialog" aria-label="Note" hidden>
@@ -2594,7 +2762,7 @@ const PAGES = {
   about: {head: ["About ", "Us"], sub: "Câu chuyện nhỏ phía sau Time to Speak!", nav: "navAbout"},
   login: {head: ["Speaker ", "ID"], sub: "Identify yourself, superstar!", nav: "navLogin"}
 };
-const pageFromHash = () => location.hash === "#speak-machine" ? "machine" : location.hash === "#speak-booth" ? "booth" : location.hash === "#about-us" ? "about" : location.hash === "#dang-nhap" ? "login" : "home";
+const pageFromHash = () => location.hash === "#speak-machine" ? "machine" : location.hash === "#speak-booth" ? "booth" : (location.hash === "#about-us" || location.hash === "#privacy-policy") ? "about" : location.hash === "#dang-nhap" ? "login" : "home";
 function applyPage(name){
   page = name;
   if (name !== "machine") closeNote();
@@ -2611,6 +2779,7 @@ function applyPage(name){
   reset();
   loginFx(name === "login");
   if (name === "login") gInit();
+  if (name === "about" && location.hash === "#privacy-policy") showPolicy(); else hideDlg();
   scrollTo(0, 0);
 }
 async function route(){
@@ -2647,19 +2816,44 @@ function loginFx(on){
   for (let i = 0; i < 4; i++) setTimeout(errWin, i * 160);
   errTimer = setInterval(() => { if (!document.hidden) errWin(); }, 750);
 }
+const readProf = () => { try { return JSON.parse(localStorage.getItem("tts-prof") || "{}"); } catch { return {}; } };
+const saveProf = p => { try { localStorage.setItem("tts-prof", JSON.stringify(p)); } catch {} };
+function shortId(str){ let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return "TS-" + h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7); }
 function loginView(){
   let name = "";
   try { name = localStorage.getItem("tts-name") || ""; } catch {}
   $("loginIn").hidden = !!name; $("loginOut").hidden = !name;
   $("loginIn").style.display = name ? "none" : "contents"; $("loginOut").style.display = name ? "contents" : "none";
-  let prof = {};
-  try { prof = JSON.parse(localStorage.getItem("tts-prof") || "{}"); } catch {}
-  $("hello").textContent = name ? "Welcome, " + (prof.given || prof.name || name.split("@")[0]) + "!" : "";
+  const prof = readProf(), shown = prof.display || prof.given || prof.name || name.split("@")[0];
+  $("hello").textContent = name ? "Welcome, " + shown + "!" : "";
   $("heartIc").hidden = !!name; $("welcomeIc").hidden = !name;
-  hussRing(!!name);
   $("mail").textContent = name || "";
   $("avatar").hidden = !(name && prof.picture); if (name && prof.picture) $("avatar").src = prof.picture;
+  if (name) {
+    $("iDisplay").textContent = shown;
+    $("iName").textContent = prof.name || "—"; $("rGoogle").hidden = !prof.name;
+    $("iMail").textContent = name;
+    $("iId").textContent = shortId(prof.sub || name);
+    $("iSub").textContent = prof.sub || ""; $("rSub").hidden = !prof.sub;
+    $("iWhen").textContent = prof.at ? new Date(prof.at).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "—";
+  }
+  $("nameForm").hidden = true; $("outBtns").hidden = false;
+  hussRing(!!name);
 }
+function editName(on){
+  $("nameForm").hidden = !on; $("outBtns").hidden = on;
+  if (on) { $("nameEdit").value = readProf().display || $("iDisplay").textContent; $("nameEdit").focus(); $("nameEdit").select(); }
+  hussRing(true);
+}
+$("editName").addEventListener("click", () => editName(true));
+$("nameCancel").addEventListener("click", () => editName(false));
+function saveName(){
+  const v = $("nameEdit").value.trim().slice(0, 30), p = readProf();
+  if (v) p.display = v; else delete p.display;   // empty = back to the Google name
+  saveProf(p); loginView();
+}
+$("nameSave").addEventListener("click", saveName);
+$("nameEdit").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveName(); } else if (e.key === "Escape") editName(false); });
 /* "HUSS" text running around the signed-in card */
 function hussRing(on){
   const old = document.getElementById("huss"); if (old) old.remove();
@@ -2686,7 +2880,7 @@ function gShowManual(){
 }
 function gSave(u){
   for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);
-  setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || ""})); } catch {} loginView(); }, 700);
+  setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || "", sub: u.sub || "", at: new Date().toISOString(), display: readProf().display || ""})); } catch {} loginView(); }, 700);
 }
 /* Google sign-in by full-page redirect (no popup, so popup blockers cannot stop it).
    Google sends the person back to this page with the ID token in the address hash. */
@@ -2725,13 +2919,64 @@ $("loginForm").addEventListener("submit", e => {
   $("loginErr").hidden = ok;
   if (!ok) { $("loginName").focus(); return; }
   for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);   // a little burst of "errors" before it works
-  setTimeout(() => { try { localStorage.setItem("tts-name", name); } catch {} loginView(); }, 700);
+  setTimeout(() => { try { localStorage.setItem("tts-name", name); } catch {} const p = readProf(); p.at = new Date().toISOString(); saveProf(p); loginView(); }, 700);
 });
 $("logout").addEventListener("click", () => { try { localStorage.removeItem("tts-name"); localStorage.removeItem("tts-prof"); } catch {} $("loginName").value = ""; loginView(); });
 loginView();
 if (!googleOK) gShowManual();
 $("gGo").addEventListener("click", gStart);
+/* About Us dialogs: Website info and Privacy Policy (the policy has its own address: #privacy-policy) */
+const CONTACT_EMAIL = "";   // put your support email here, it shows up in Website info and in the policy
+const SITE_URL = "https://timetospeak-i3t2.vercel.app/";
+let dlgFrom = null;
+function showDlg(node, opener){
+  $("dlgBody").replaceChildren(node); $("infoDlg").hidden = false; $("infoDlg").scrollTop = 0;
+  document.body.style.overflow = "hidden"; dlgFrom = opener || document.activeElement; $("dlgX").focus();
+}
+function hideDlg(){
+  if ($("infoDlg").hidden) return;
+  $("infoDlg").hidden = true; document.body.style.overflow = "";
+  if (dlgFrom && dlgFrom.focus) dlgFrom.focus(); dlgFrom = null;
+}
+function emailNode(){ const e = document.createElement(CONTACT_EMAIL ? "span" : "span"); if (CONTACT_EMAIL) e.textContent = CONTACT_EMAIL; else { e.className = "ph"; e.textContent = "[ your support email ]"; } return e; }
+function showPolicy(){
+  const f = $("tplPolicy").content.cloneNode(true);
+  f.querySelector("[data-contact]").replaceChildren(emailNode());
+  showDlg(f, $("btnPrivacy"));
+}
+function showSite(){
+  const box = document.createElement("div"), h = document.createElement("h2"), sub = document.createElement("p"), tbl = document.createElement("dl");
+  h.id = "dlgTitle"; h.textContent = "Website"; sub.className = "site-sub"; sub.textContent = "Time to Speak! at a glance"; tbl.className = "site-tbl";
+  const row = (k, v) => { const d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; if (v instanceof Node) b.append(v); else b.textContent = v; d.append(a, b); tbl.append(d); };
+  row("Name", "Time to Speak!");
+  row("Idea", "Speak first, worry later: practice speaking English out loud, with no scoring.");
+  row("Address", SITE_URL);
+  row("Pages", "Home · Speak Machine · SpeakBooth · About Us · Speaker ID");
+  row("Practice questions", QUESTIONS.length + " random questions");
+  row("Speak Machine", "6 challenge modes: Normal, Plot Twist, Lucky Spin, Double Words, Double Twist, No Rewind");
+  row("Speech to text", "Shows what you said as text. No scoring.");
+  row("Sign-in", "Google (name, email and profile photo only)");
+  row("Your recordings", "Saved in your own browser. Not uploaded.");
+  row("Music", "3 background songs on the Home page");
+  row("Last updated", "December 19, 2026");
+  row("Contact email", emailNode());
+  const pb = document.createElement("button"); pb.type = "button"; pb.className = "lnk"; pb.textContent = "Privacy Policy"; pb.onclick = () => { hideDlg(); location.hash = "#privacy-policy"; };
+  row("Policy", pb);
+  box.append(h, sub, tbl); showDlg(box, $("btnSite"));
+}
+function syncDlg(){
+  if (page !== "about") return;
+  if (location.hash === "#privacy-policy") { if ($("infoDlg").hidden) showPolicy(); }
+  else if ($("dlgBody").querySelector("#dlgTitle")?.textContent === "Privacy Policy") hideDlg();
+}
+function closeDlg(){ if (location.hash === "#privacy-policy") location.hash = "#about-us"; else hideDlg(); }
+$("btnSite").addEventListener("click", showSite);
+$("btnPrivacy").addEventListener("click", () => { location.hash = "#privacy-policy"; });
+$("dlgX").addEventListener("click", closeDlg);
+$("infoDlg").addEventListener("pointerdown", e => { if (e.target === $("infoDlg")) closeDlg(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("infoDlg").hidden) closeDlg(); });
 addEventListener("hashchange", route);
+addEventListener("hashchange", syncDlg);
 /* menu */
 function menu(open){
   $("menu").hidden = !open;
