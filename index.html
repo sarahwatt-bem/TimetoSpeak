@@ -456,6 +456,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <div id="time">0:00</div>
     <div class="timebar only-machine" id="timebar" hidden><i></i></div>
     <div id="status" role="status">Bấm mic rồi trả lời bằng tiếng Anh nhé</div>
+    <button id="resumeDict" hidden>🎙️ Bấm để nói tiếp</button>
     <label><input type="checkbox" id="prepOn" checked> Cho mình 5 giây chuẩn bị</label>
   </div>
 
@@ -1909,7 +1910,7 @@ function renderTime(){
 function challengeTick(){
   const lim = limit();
   if (!lim) return;
-  if (special === "norewind" && on && Date.now() - lastVoice >= 3000) {
+  if (special === "norewind" && on && !dictPaused && Date.now() - lastVoice >= 3000) {
     lives--; lastVoice = Date.now(); renderLives(lives);
     sfx.warn(); mood("oops"); setTimeout(() => { if (on) mood(""); }, 1200);
     cheer(lives > 0 ? ["Keep talking!", "Don't stop!", "Say anything!", "Fill the silence!"] : ["Out of reminders!"]);
@@ -2023,10 +2024,27 @@ function ui(listening){
   syncSong();
   if (listening) timer = setInterval(() => { seconds++; renderTime(); challengeTick(); }, 1000);
 }
+var dictPaused = false, recActive = false, lastRecEnd = 0, recFails = 0, recRestarting = false;
+function restartRecog(){
+  const r = recog;
+  if (!on || !r || r.dead || recRestarting) return;
+  recRestarting = true;
+  if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
+  setTimeout(() => {
+    recRestarting = false;
+    if (!on || recog !== r || r.dead) return;
+    if (++recFails > 60) { r.dead = true; status("Nhận diện giọng nói bị gián đoạn, nhưng mình vẫn đang ghi âm cho bạn"); return; }
+    const n = makeRecog(); n.done = r.done; recog = n;
+    try { n.start(); } catch { /* the watchdog below tries again */ }
+  }, Math.min(1500, 120 + recFails * 150));
+}
+setInterval(() => { if (on && recog && !recog.dead && !recActive && Date.now() - lastRecEnd > 1500) restartRecog(); }, 1000);
 function makeRecog(){
   const r = new SR();
   r.lang = "en-US"; r.continuous = true; r.interimResults = true;
+  r.onstart = () => { recActive = true; };
   r.onresult = e => {
+    recFails = 0;
     interim = ""; kick = .75; lastVoice = Date.now();
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const text = e.results[i][0].transcript;
@@ -2035,22 +2053,15 @@ function makeRecog(){
     $("interim").textContent = interim;
   };
   r.onerror = e => {
-    if (e.error === "no-speech" || e.error === "aborted") return;
-    r.dead = true;
-    status(e.error === "network" ? "Nhận diện giọng nói cần mạng internet (nên dùng Chrome hoặc Edge)"
-      : e.error === "not-allowed" || e.error === "service-not-allowed" ? "Trình duyệt đang chặn nhận diện giọng nói"
-      : "Không nhận diện được giọng nói, bạn thử lại nhé");
+    // only a blocked microphone / speech service is final; everything else (network blips, pauses, no-speech) just reconnects
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      r.dead = true;
+      status("Trình duyệt đang chặn nhận diện giọng nói");
+    } else if (e.error === "network") status("Mạng chập chờn, đang nối lại…");
   };
   r.onend = () => {
-    if (on && recog === r && !r.dead) {
-      // the browser ends a session after a pause or about 30-60 s: quietly open a fresh one so the text keeps coming
-      if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
-      setTimeout(() => {
-        if (!(on && recog === r && !r.dead)) return;
-        const n = makeRecog(); n.done = r.done; recog = n;
-        try { n.start(); } catch { setTimeout(() => { if (on && recog === n) { try { n.start(); } catch {} } }, 300); }
-      }, 120);
-    } else r.done && r.done();
+    recActive = false; lastRecEnd = Date.now();
+    if (on && recog === r && !r.dead) restartRecog(); else r.done && r.done();
   };
   return r;
 }
@@ -2059,7 +2070,7 @@ async function start(){
   if (inClaude) {
     if (!dictation) return status("Chỗ này chưa dùng được mic. Hãy mở bằng Chrome/Edge trên máy tính, hoặc dùng file HTML.");
     reset();
-    userStop = false; restarts = 0;
+    userStop = false; restarts = 0; setPaused(false);
     muted = true;
     const p = dictation.start({language: "en-US"});   // must run straight from the click
     status("Đang mở mic…");
@@ -2100,13 +2111,17 @@ async function start(){
   ui(true);
   status(SR ? "Đang nghe… bấm nút vuông khi nói xong" : "Đang ghi âm. Trình duyệt này không chuyển được thành chữ.");
   recog = null;
-  if (SR) { recog = makeRecog(); try { recog.start(); } catch { status("Không bật được nhận diện giọng nói"); } }
+  if (SR) { recFails = 0; recActive = false; lastRecEnd = Date.now(); recog = makeRecog(); try { recog.start(); } catch { status("Không bật được nhận diện giọng nói"); } }
 }
 async function stop(){
-  if (inClaude) { userStop = true; await dictation.stop(); return; }
+  if (inClaude) {
+    userStop = true;
+    if (dictPaused) { setPaused(false); ui(false); $("interim").textContent = ""; finishAnswer(true); return; }
+    await dictation.stop(); return;
+  }
   ui(false);
   const waits = [], r = recog, m = recorder;
-  if (r && !r.dead) waits.push(new Promise(res => { r.done = res; r.stop(); setTimeout(res, 2500); }));
+  if (r && !r.dead) waits.push(new Promise(res => { r.done = res; r.stop(); if (!recActive) res(); setTimeout(res, 2500); }));
   if (m && m.state !== "inactive") waits.push(new Promise(res => { m.done = res; m.stop(); }));
   await Promise.all(waits);
   if (interim) { append(interim); interim = ""; $("interim").textContent = ""; }
@@ -2142,6 +2157,19 @@ $("download").onclick = () => {
   a.href = url; a.download = "time-to-speak." + (blob.type.includes("mp4") ? "m4a" : "webm"); a.click();
 };
 
+function setPaused(v){
+  dictPaused = v; lastVoice = Date.now();
+  $("resumeDict").hidden = !v;
+  if (v) { $("interim").textContent = ""; status("Nhận diện giọng nói bị ngắt. Chạm vào bất kỳ đâu hoặc bấm nút bên dưới để nói tiếp (đồng hồ vẫn chạy)."); }
+}
+function resumeDictation(e){
+  if (!dictPaused || !on || !dictation) return;
+  if (e.target.closest && e.target.closest("#rec")) return;   // the stop button keeps working
+  dictation.start({language: "en-US"}).then(() => { if (dictPaused) { setPaused(false); status("Đang nghe… bấm nút vuông khi nói xong"); } }).catch(() => {});
+}
+document.addEventListener("pointerdown", resumeDictation, true);
+document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") resumeDictation(e); }, true);
+$("resumeDict").addEventListener("click", () => {});
 if (inClaude) {
   window.claude.use("dictation").then(d => {
     dictation = d;
@@ -2152,10 +2180,10 @@ if (inClaude) {
       if (state !== "idle") return;
       if (prep) prep.cancel();
       else if (on) {
-        // dictation can end by itself after a pause or ~30 s: reopen it quietly unless the person stopped it
-        if (!userStop && !/viewer_stopped|hidden|stopped/.test(reason || "") && restarts < 20) {
-          restarts++;
-          d.start({language: "en-US"}).then(() => { restarts = 0; }).catch(() => { if (on) { ui(false); $("interim").textContent = ""; finishAnswer(true); } });
+        // the speech service can end a session by itself. Reopen it quietly; a page may only start dictation from a tap, so if that is refused keep the clock running and ask for one tap to continue
+        if (!userStop && !/viewer_stopped|hidden|stopped|not_granted|dismissed|unavailable/.test(reason || "")) {
+          if (dictPaused) return;
+          d.start({language: "en-US"}).catch(() => { if (on && !userStop) setPaused(true); });
           return;
         }
         ui(false); $("interim").textContent = ""; finishAnswer(true);
