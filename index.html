@@ -219,6 +219,9 @@ input[type=range]{accent-color:var(--orange)}
 .login-card small{color:#8a3d6c;font-family:"DM Sans",var(--body);font-size:.8rem;line-height:1.5}
 [data-page="login"] #sub{font-style:italic}
 .login-card .lerr{color:#c0265f;font:600 .85rem "DM Sans",var(--body)}
+.login-card .avatar{width:64px;height:64px;border-radius:50%;border:3px solid #c4609c;object-fit:cover}
+.login-card .mail{color:#8a3d6c;font:500 .9rem "DM Sans",var(--body);overflow-wrap:anywhere}
+#gWrap{display:flex;justify-content:center;min-height:44px}
 .login-card .hello{font-size:1.25rem;font-weight:700;color:#b04a88;overflow-wrap:anywhere}
 /* About Us page: record-player poster behind a few readable cards */
 [data-page="about"] main>*:not(#clock):not(#title):not(#sub):not(.only-about){display:none!important}
@@ -409,17 +412,22 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <div id="loginIn" style="display:contents">
         <h2>Speaker ID</h2>
         <p>Sign in with your Gmail account</p>
+        <div id="gWrap" hidden><div id="gBtn"></div></div>
+        <div id="manual" style="display:contents">
         <label for="loginName">Gmail address
           <input id="loginName" type="email" maxlength="60" placeholder="you@gmail.com" autocomplete="email" inputmode="email">
         </label>
         <p class="lerr" id="loginErr" role="alert" hidden>Please enter a valid @gmail.com address.</p>
         <button type="submit">Sign in →</button>
+        </div>
       </div>
       <div id="loginOut" style="display:contents" hidden>
+        <img id="avatar" class="avatar" alt="" hidden referrerpolicy="no-referrer">
         <p class="hello" id="hello"></p>
+        <p class="mail" id="mail"></p>
         <button type="button" class="ghost" id="logout">Sign out</button>
       </div>
-      <small>Demo sign-in: no password, and no connection to Google. Your address is only saved in this browser and never sent anywhere.</small>
+      <small id="loginNote"></small>
     </form>
   </section>
   <section class="only-about" aria-label="Giới thiệu">
@@ -2593,6 +2601,7 @@ function applyPage(name){
   else { $("question").classList.remove("hit"); $("question").lang = "en"; $("question").textContent = current; }
   reset();
   loginFx(name === "login");
+  if (name === "login") gInit();
   scrollTo(0, 0);
 }
 async function route(){
@@ -2634,7 +2643,45 @@ function loginView(){
   try { name = localStorage.getItem("tts-name") || ""; } catch {}
   $("loginIn").hidden = !!name; $("loginOut").hidden = !name;
   $("loginIn").style.display = name ? "none" : "contents"; $("loginOut").style.display = name ? "contents" : "none";
-  $("hello").textContent = name ? "Welcome, " + name.split("@")[0] + "! 🍊" : "";
+  let prof = {};
+  try { prof = JSON.parse(localStorage.getItem("tts-prof") || "{}"); } catch {}
+  $("hello").textContent = name ? "Welcome, " + (prof.given || prof.name || name.split("@")[0]) + "! 🍊" : "";
+  $("mail").textContent = name || "";
+  $("avatar").hidden = !(name && prof.picture); if (name && prof.picture) $("avatar").src = prof.picture;
+}
+/* Google sign-in (Google Identity Services). Only runs on the live site, whose address is registered with the client ID. */
+const G_ID = "167250721087-q6taut8vp29fot8orsdod4h035s8i4kt.apps.googleusercontent.com";
+const G_ORIGINS = ["https://timetospeak-i3t2.vercel.app", "http://localhost:8000", "http://localhost:3000", "http://localhost:5500"];
+const googleOK = G_ORIGINS.includes(location.origin);
+let gState = 0;   // 0 not tried, 1 loading, 2 ready, -1 failed
+function gShowManual(){
+  $("gWrap").hidden = true; $("manual").style.display = "contents";
+  $("loginNote").textContent = googleOK ? "Google sign-in could not load, so this is a demo sign-in. Your address stays in this browser." : "Google sign-in works on the live site. Here it is a demo sign-in: no password, and your address stays in this browser.";
+}
+function gCredential(resp){
+  try {
+    const b = resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const u = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    if (!u.email) return;
+    for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);
+    setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || ""})); } catch {} loginView(); }, 700);
+  } catch {}
+}
+function gInit(){
+  if (!googleOK) { gShowManual(); return; }
+  if (gState === 2 || gState === 1) return;
+  $("manual").style.display = "none"; $("gWrap").hidden = false;
+  $("loginNote").textContent = "Signing in only tells the app your name and photo. Nothing is saved on a server.";
+  gState = 1;
+  const go = () => {
+    google.accounts.id.initialize({client_id: G_ID, callback: gCredential});
+    google.accounts.id.renderButton($("gBtn"), {theme: "outline", size: "large", shape: "pill", text: "signin_with", logo_alignment: "left", width: 280});
+    gState = 2;
+  };
+  if (window.google && google.accounts) { go(); return; }
+  const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = go; sc.onerror = () => { gState = -1; gShowManual(); };
+  document.head.append(sc);
 }
 $("loginForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -2645,8 +2692,9 @@ $("loginForm").addEventListener("submit", e => {
   for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);   // a little burst of "errors" before it works
   setTimeout(() => { try { localStorage.setItem("tts-name", name); } catch {} loginView(); }, 700);
 });
-$("logout").addEventListener("click", () => { try { localStorage.removeItem("tts-name"); } catch {} $("loginName").value = ""; loginView(); });
+$("logout").addEventListener("click", () => { try { localStorage.removeItem("tts-name"); localStorage.removeItem("tts-prof"); window.google && google.accounts.id.disableAutoSelect(); } catch {} $("loginName").value = ""; loginView(); });
 loginView();
+if (!googleOK) gShowManual();
 addEventListener("hashchange", route);
 /* menu */
 function menu(open){
