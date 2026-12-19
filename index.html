@@ -277,6 +277,12 @@ input[type=range]{accent-color:var(--orange)}
 [data-page="about"] #title{font-family:"Unbounded","Baloo 2",system-ui,sans-serif;font-weight:800;font-size:clamp(2rem,8vw,3rem);letter-spacing:-.01em;color:#f7b6d8;text-shadow:0 2px 0 #000}
 [data-page="about"] #title span{color:#fff}
 [data-page="about"] #sub{font-family:"DM Sans",var(--body);letter-spacing:.04em;color:#fbe3ef;font-weight:700;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000}
+.langsw{display:flex;justify-content:flex-end;gap:0;margin:0 0 -4px}
+.langsw button{font:800 .74rem "Unbounded","DM Sans",sans-serif;letter-spacing:.04em;color:#fbe8f2;background:rgba(12,6,10,.66);border:2px solid #f3a7cf;padding:5px 13px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.langsw button:first-child{border-radius:999px 0 0 999px;border-right-width:1px}
+.langsw button:last-child{border-radius:0 999px 999px 0;border-left-width:1px}
+.langsw button[aria-pressed="true"]{background:#f3a7cf;color:#2a1320}
+.langsw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .about-btns{display:flex;justify-content:center;gap:10px;width:100%}
 button.mini{font:700 .78rem "DM Sans",var(--body);letter-spacing:.02em;color:#fbe8f2;background:rgba(12,6,10,.66);border:2px solid #f3a7cf;border-radius:999px;padding:5px 14px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .15s,background .15s}
 button.mini:hover{background:#f3a7cf;color:#2a1320;transform:translateY(-1px)}
@@ -496,18 +502,19 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <small id="loginNote"></small>
     </form>
   </section>
-  <section class="only-about" aria-label="Giới thiệu">
+  <section class="only-about" id="aboutSec" aria-label="Giới thiệu" lang="vi">
+    <div class="langsw" role="group" aria-label="Language / Ngôn ngữ"><button type="button" id="langVi" aria-pressed="true">VN</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
     <div class="about">
-      <h2>Time to Speak! là gì?</h2>
-      <p>Một góc nhỏ giúp bạn luyện nói tiếng Anh mỗi ngày theo cách vui vẻ, tự nhiên và không áp lực. Chỉ cần chọn một thử thách, bật microphone và bắt đầu nói!</p>
-      <p>Không chấm điểm, không phán xét.</p>
+      <h2 data-t="0">Time to Speak! là gì?</h2>
+      <p data-t="1">Một góc nhỏ giúp bạn luyện nói tiếng Anh mỗi ngày theo cách vui vẻ, tự nhiên và không áp lực. Chỉ cần chọn một thử thách, bật microphone và bắt đầu nói!</p>
+      <p data-t="2">Không chấm điểm, không phán xét.</p>
     </div>
     <div class="about">
       <h2>The Three Portals</h2>
       <ul>
-        <li><b>Home:</b> Khám phá những câu hỏi Speaking ngẫu nhiên, tận hưởng nhạc nền và duy trì chuỗi ngày luyện tập.</li>
-        <li><b>Speak Machine:</b> Kéo cần để mở khóa những thử thách nói bất ngờ, kèm đồng hồ đếm ngược và từ vựng gợi ý.</li>
-        <li><b>SpeakBooth:</b> Bước vào buồng ảnh, tạo dáng thật tự nhiên và lưu lại những khoảnh khắc đáng nhớ trên hành trình luyện nói.</li>
+        <li data-t="3"><b>Home:</b> Khám phá những câu hỏi Speaking ngẫu nhiên, tận hưởng nhạc nền và duy trì chuỗi ngày luyện tập.</li>
+        <li data-t="4"><b>Speak Machine:</b> Kéo cần để mở khóa những thử thách nói bất ngờ, kèm đồng hồ đếm ngược và từ vựng gợi ý.</li>
+        <li data-t="5"><b>SpeakBooth:</b> Bước vào buồng ảnh, tạo dáng thật tự nhiên và lưu lại những khoảnh khắc đáng nhớ trên hành trình luyện nói.</li>
       </ul>
     </div>
     <div class="about">
@@ -515,8 +522,8 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <p><b>Speak first, worry later!</b></p>
     </div>
     <div class="about">
-      <small>Nhạc nền thuộc về các nghệ sĩ gốc: Tokyo Calling, ข้างกาย (With You) của Safeplanet và Goodbye của Akibakid.</small><br>
-      <small>Hình ảnh: lấy từ I Want It Yesterday (@iwantityesterday) và một số hình sưu tầm trên mạng.</small>
+      <small data-t="6">Nhạc nền thuộc về các nghệ sĩ gốc: Tokyo Calling, ข้างกาย (With You) của Safeplanet và Goodbye của Akibakid.</small><br>
+      <small data-t="7">Hình ảnh: lấy từ I Want It Yesterday (@iwantityesterday) và một số hình sưu tầm trên mạng.</small>
     </div>
     <footer class="about-foot" aria-label="Mạng xã hội">
       <!-- to link them later: change <span class="soc"> into <a class="soc" href="https://..."> and write the account name inside .nm -->
@@ -2822,6 +2829,32 @@ $("logout").addEventListener("click", () => { try { localStorage.removeItem("tts
 loginView();
 if (!googleOK) gShowManual();
 $("gGo").addEventListener("click", gStart);
+/* About Us language switch: VN is the original text, EN is the translation below */
+const ABOUT_EN = [
+  "What is Time to Speak!?",
+  "A small corner to help you practise speaking English every day in a fun, natural and pressure-free way. Just pick a challenge, turn on your microphone and start talking!",
+  "No scoring, no judging.",
+  "<b>Home:</b> Explore random Speaking questions, enjoy the background music and keep your daily practice streak going.",
+  "<b>Speak Machine:</b> Pull the lever to unlock surprise speaking challenges, with a countdown timer and suggested words.",
+  "<b>SpeakBooth:</b> Step into the photo booth, strike a natural pose and save the memorable moments of your speaking journey.",
+  "Background music belongs to the original artists: Tokyo Calling, ข้างกาย (With You) by Safeplanet, and Goodbye by Akibakid.",
+  "Images: taken from I Want It Yesterday (@iwantityesterday) and some pictures collected from the internet."
+];
+const ABOUT_SUB = {vi: "Câu chuyện nhỏ phía sau Time to Speak!", en: "The little story behind Time to Speak!"};
+const aboutNodes = [...document.querySelectorAll("#aboutSec [data-t]")];
+const aboutVi = aboutNodes.map(n => n.innerHTML);
+let aboutLang = "vi";
+function setAboutLang(l, save){
+  aboutLang = l === "en" ? "en" : "vi";
+  aboutNodes.forEach((n, i) => { n.innerHTML = aboutLang === "en" ? ABOUT_EN[+n.dataset.t] : aboutVi[i]; });
+  $("aboutSec").lang = aboutLang; $("aboutSec").setAttribute("aria-label", aboutLang === "en" ? "About us" : "Giới thiệu");
+  $("langVi").setAttribute("aria-pressed", aboutLang === "vi"); $("langEn").setAttribute("aria-pressed", aboutLang === "en");
+  PAGES.about.sub = ABOUT_SUB[aboutLang]; if (page === "about") $("sub").textContent = PAGES.about.sub;
+  if (save) try { localStorage.setItem("tts-lang", aboutLang); } catch {}
+}
+$("langVi").addEventListener("click", () => setAboutLang("vi", true));
+$("langEn").addEventListener("click", () => setAboutLang("en", true));
+try { if (localStorage.getItem("tts-lang") === "en") setAboutLang("en"); } catch {}
 /* About Us dialogs: Website info and Privacy Policy (the policy has its own address: #privacy-policy) */
 const CONTACT_EMAIL = "";   // put your support email here, it shows up in Website info and in the policy
 const SITE_URL = "https://timetospeak-i3t2.vercel.app/";
