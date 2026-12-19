@@ -183,9 +183,6 @@ input[type=range]{accent-color:var(--orange)}
 .about-sides .orn{top:17%;width:calc(var(--sw)*.72);transform:rotate(5deg);opacity:.95}
 .about-sides .mouth{top:52%;width:calc(var(--sw)*.92);transform:rotate(6deg)}
 @media (max-width:699px){.about-sides{opacity:.9}.about-sides .sky{display:none}}
-#siteFoot{text-align:center;padding:14px 0 22px;position:relative;z-index:1}
-#siteFoot a{display:inline-block;font:600 .8rem "DM Sans",var(--body);color:#6e2f56;background:rgba(255,255,255,.78);border:1.5px solid #c4609c;border-radius:999px;padding:4px 14px;text-decoration:none}
-#siteFoot a:hover{background:#c4609c;color:#fff}
 /* About Us dialogs: Website info + Privacy Policy */
 .dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px 16px;background:rgba(20,6,14,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto;overscroll-behavior:contain}
 .dlg[hidden]{display:none}
@@ -702,113 +699,9 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <ol id="history"></ol>
   </details>
 </main>
-<footer id="siteFoot"><a href="privacy.html">Privacy Policy</a></footer>
 <div class="dlg" id="infoDlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
   <div class="dlg-card"><button type="button" class="dlg-x" id="dlgX" aria-label="Close">✕</button><div id="dlgBody"></div></div>
 </div>
-<template id="tplPolicy"><header class="pp-head">
-  <h2 id="dlgTitle">Privacy Policy</h2>
-  <p class="pp-date">Last Updated: December 19, 2026</p>
-</header>
-
-<article class="pp-sec">
-  <h3><span class="n">1</span>Introduction</h3>
-  <p>Welcome to <b>Time to Speak!</b> Your privacy matters to us. This Privacy Policy explains what information we collect, how we use it, where it is stored, and how you can manage or delete your information when using our website.</p>
-  <p>By using Time to Speak!, you acknowledge the practices described in this Privacy Policy.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">2</span>Information We Collect</h3>
-  <p>Depending on how you use our website, we may collect or process the following information:</p>
-  <div class="pp-sub">
-    <h4><span class="l">A</span>Google Account Information</h4>
-    <p>When you choose to sign in using Google, we may receive basic profile information associated with your Google Account, including:</p>
-    <ul><li>Your name.</li><li>Your email address.</li><li>Your Google profile picture, if provided.</li></ul>
-    <p>This information is obtained through Google's authentication service and is used solely to identify your account, facilitate sign-in, and provide account-related functionality.</p>
-    <p>We do not request access to your Gmail messages, Google Drive files, contacts, or other Google services unless explicitly stated in a separate permission request.</p>
-  </div>
-  <div class="pp-sub">
-    <h4><span class="l">B</span>Speaking Activity and User Content</h4>
-    <p>When you use our speaking features, the website may process or store information such as:</p>
-    <ul><li>Speaking answers and practice history.</li><li>Daily practice streaks.</li><li>Completed speaking challenges.</li><li>Audio recordings created during speaking practice.</li></ul>
-    <p>These features are designed to help you track your learning progress and review your previous practice sessions.</p>
-  </div>
-  <div class="pp-sub">
-    <h4><span class="l">C</span>Technical Information</h4>
-    <p>Our website and hosting infrastructure may automatically process limited technical information, such as browser type, device information, and basic server logs, to maintain website functionality, security, and performance.</p>
-  </div>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">3</span>How We Use Your Information</h3>
-  <p>We use the information collected for the following purposes:</p>
-  <ul><li>To authenticate users and manage account access.</li><li>To personalize the website experience.</li><li>To save and display speaking progress and practice streaks.</li><li>To allow users to review their speaking activities and recordings.</li><li>To maintain, troubleshoot, and improve website functionality.</li><li>To protect the website against unauthorized access and misuse.</li></ul>
-  <p class="pp-note"><b>We do not sell, rent, or use personal information for targeted advertising.</b></p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">4</span>Google Sign-In and Google User Data</h3>
-  <p>Time to Speak! uses Google Sign-In to provide a convenient and secure authentication experience.</p>
-  <p>When you sign in with Google:</p>
-  <ul><li>We access only the basic Google profile information required for authentication, subject to the permissions you grant.</li><li>Your name, email address, and profile picture may be used to identify your account and display your profile.</li><li>We do not use Google user data for advertising, sell it to third parties, or use it to train artificial intelligence or machine learning models.</li><li>We do not share Google user data with third parties except where necessary to provide the application's functionality, comply with legal obligations, or protect security.</li></ul>
-  <p>Our use and transfer of information received from Google APIs will comply with the Google API Services User Data Policy, including its Limited Use requirements.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">5</span>Data Storage and Security</h3>
-  <p>We aim to minimize the amount of personal information we collect and retain.</p>
-  <ul><li><b>Local browser storage:</b> Speaking streaks, answers, and recordings are stored locally in your browser where supported by the website's current functionality.</li><li><b>Authentication information:</b> Information required for Google Sign-In and account management may be processed by our authentication provider.</li><li><b>Technical information:</b> Limited technical data may be processed by our hosting and infrastructure providers.</li></ul>
-  <p>We take reasonable measures to protect information against unauthorized access, loss, alteration, or misuse. However, no method of electronic storage or internet transmission can be guaranteed to be completely secure.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">6</span>Third-Party Services</h3>
-  <p>Time to Speak! may rely on third-party services to operate, including:</p>
-  <ul><li><b>Google Authentication:</b> For account sign-in and identity verification.</li><li><b>Website hosting and infrastructure providers:</b> To host and deliver the website.</li><li><b>Other technical services:</b> Where necessary to support website features.</li></ul>
-  <p>These services may process limited information required to perform their respective functions. Their handling of information is also subject to their own privacy policies and terms.</p>
-  <p>We do not authorize third-party services to use Google user data for unrelated purposes.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">7</span>Data Retention and Deletion</h3>
-  <p>We retain information only for as long as necessary to provide the website's functionality or fulfill legitimate operational and legal requirements.</p>
-  <p>You can manage information stored locally through your browser settings. Clearing your browser's local storage or website data may permanently remove locally stored speaking progress, streaks, and recordings.</p>
-  <p>If you have an account and wish to request the deletion of account-related information, please contact us using the contact details provided below.</p>
-  <p>You may also revoke Time to Speak!'s access to your Google Account through your Google Account security settings.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">8</span>Microphone and Camera Permissions</h3>
-  <p>Some features of Time to Speak! may require access to your device's microphone or camera.</p>
-  <ul><li>Microphone access is requested when you choose to use speaking or recording features.</li><li>Camera access is requested when you choose to use SpeakBooth.</li><li>You can deny or revoke these permissions through your browser settings.</li></ul>
-  <p>These permissions are used only to support the features you choose to access.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">9</span>Children's Privacy</h3>
-  <p>Time to Speak! is intended for general educational use. We do not knowingly collect personal information from children in violation of applicable privacy laws.</p>
-  <p>If you believe that a child has provided personal information without appropriate authorization, please contact us so that we can review the request.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">10</span>Changes to This Privacy Policy</h3>
-  <p>We may update this Privacy Policy from time to time to reflect changes in our website, features, or data-handling practices.</p>
-  <p>Any updates will be published on this page, together with a revised "Last Updated" date.</p>
-  <p>We encourage users to review this page periodically.</p>
-</article>
-
-<article class="pp-sec">
-  <h3><span class="n">11</span>Contact Us</h3>
-  <p>If you have any questions, concerns, or requests regarding this Privacy Policy or your personal information, please contact us:</p>
-  <dl class="pp-contact">
-    <div><dt>Website</dt><dd>Time to Speak!</dd></div>
-    <div><dt>Website URL</dt><dd>https://timetospeak-i3t2.vercel.app/</dd></div>
-    <div><dt>Contact Email</dt><dd data-contact></dd></div>
-  </dl>
-</article>
-
-<p class="pp-thanks">Thank you for being part of Time to Speak!<br><b>Your voice matters, and so does your privacy.</b></p>
-</template>
 
 
 <button class="note-fab" id="noteFab" aria-label="Mở note" aria-expanded="false" aria-controls="notePanel"><img src="data:image/webp;base64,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" alt=""><span>note?</span></button>
@@ -2766,7 +2659,7 @@ const PAGES = {
   about: {head: ["About ", "Us"], sub: "Câu chuyện nhỏ phía sau Time to Speak!", nav: "navAbout"},
   login: {head: ["Speaker ", "ID"], sub: "Identify yourself, superstar!", nav: "navLogin"}
 };
-const pageFromHash = () => location.hash === "#speak-machine" ? "machine" : location.hash === "#speak-booth" ? "booth" : (location.hash === "#about-us" || location.hash === "#privacy-policy") ? "about" : location.hash === "#dang-nhap" ? "login" : "home";
+const pageFromHash = () => location.hash === "#speak-machine" ? "machine" : location.hash === "#speak-booth" ? "booth" : location.hash === "#about-us" ? "about" : location.hash === "#dang-nhap" ? "login" : "home";
 function applyPage(name){
   page = name;
   if (name !== "machine") closeNote();
@@ -2783,7 +2676,7 @@ function applyPage(name){
   reset();
   loginFx(name === "login");
   if (name === "login") gInit();
-  if (name === "about" && location.hash === "#privacy-policy") showPolicy(); else hideDlg();
+  hideDlg();
   scrollTo(0, 0);
 }
 async function route(){
@@ -2932,6 +2825,7 @@ $("gGo").addEventListener("click", gStart);
 /* About Us dialogs: Website info and Privacy Policy (the policy has its own address: #privacy-policy) */
 const CONTACT_EMAIL = "";   // put your support email here, it shows up in Website info and in the policy
 const SITE_URL = "https://timetospeak-i3t2.vercel.app/";
+if (location.hash === "#privacy-policy") location.replace("privacy.html");   // old address of the policy
 let dlgFrom = null;
 function showDlg(node, opener){
   $("dlgBody").replaceChildren(node); $("infoDlg").hidden = false; $("infoDlg").scrollTop = 0;
@@ -2943,11 +2837,6 @@ function hideDlg(){
   if (dlgFrom && dlgFrom.focus) dlgFrom.focus(); dlgFrom = null;
 }
 function emailNode(){ const e = document.createElement(CONTACT_EMAIL ? "span" : "span"); if (CONTACT_EMAIL) e.textContent = CONTACT_EMAIL; else { e.className = "ph"; e.textContent = "[ your support email ]"; } return e; }
-function showPolicy(){
-  const f = $("tplPolicy").content.cloneNode(true);
-  f.querySelector("[data-contact]").replaceChildren(emailNode());
-  showDlg(f, $("btnPrivacy"));
-}
 function showSite(){
   const box = document.createElement("div"), h = document.createElement("h2"), sub = document.createElement("p"), tbl = document.createElement("dl");
   h.id = "dlgTitle"; h.textContent = "Website"; sub.className = "site-sub"; sub.textContent = "Time to Speak! at a glance"; tbl.className = "site-tbl";
@@ -2964,23 +2853,18 @@ function showSite(){
   row("Music", "3 background songs on the Home page");
   row("Last updated", "December 19, 2026");
   row("Contact email", emailNode());
-  const pb = document.createElement("button"); pb.type = "button"; pb.className = "lnk"; pb.textContent = "Privacy Policy"; pb.onclick = () => { hideDlg(); location.hash = "#privacy-policy"; };
+  const pb = document.createElement("button"); pb.type = "button"; pb.className = "lnk"; pb.textContent = "Privacy Policy"; pb.onclick = () => { location.href = "privacy.html"; };
   row("Policy", pb);
   box.append(h, sub, tbl); showDlg(box, $("btnSite"));
 }
-function syncDlg(){
-  if (page !== "about") return;
-  if (location.hash === "#privacy-policy") { if ($("infoDlg").hidden) showPolicy(); }
-  else if ($("dlgBody").querySelector("#dlgTitle")?.textContent === "Privacy Policy") hideDlg();
-}
-function closeDlg(){ if (location.hash === "#privacy-policy") location.hash = "#about-us"; else hideDlg(); }
+function closeDlg(){ hideDlg(); }
 $("btnSite").addEventListener("click", showSite);
-$("btnPrivacy").addEventListener("click", () => { location.hash = "#privacy-policy"; });
+$("btnPrivacy").addEventListener("click", () => { location.href = "privacy.html"; });
 $("dlgX").addEventListener("click", closeDlg);
 $("infoDlg").addEventListener("pointerdown", e => { if (e.target === $("infoDlg")) closeDlg(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("infoDlg").hidden) closeDlg(); });
 addEventListener("hashchange", route);
-addEventListener("hashchange", syncDlg);
+
 /* menu */
 function menu(open){
   $("menu").hidden = !open;
