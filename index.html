@@ -2361,6 +2361,7 @@ function finishAnswer(recognising){
   const first = !days[dayKey(new Date())];
   days[dayKey(new Date())] = (days[dayKey(new Date())] || 0) + 1;
   try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
+  cloudSaveDays();
   renderStreak();
   mood("happy");
   cheer(PRAISE);
@@ -2474,7 +2475,7 @@ function renderHistory(){
     const del = document.createElement("button"); del.textContent = "Xoá";
     del.onclick = () => {
       if (del.textContent === "Xoá") return del.textContent = "Bấm lần nữa để xoá";
-      saved = saved.filter(x => x !== s); persist(); renderHistory();
+      saved = saved.filter(x => x !== s); persist(); renderHistory(); cloudDelAnswer(s);
       if (s.audio) audioDB("readwrite", st => st.delete(s.id)).catch(() => {});
     };
     li.append(del); return li;
@@ -2490,7 +2491,7 @@ $("save").onclick = async () => {
   let lost = false;
   if (clip) try { await audioDB("readwrite", st => st.put(clip, item.id)); item.audio = true; } catch { lost = true; }
   saved.unshift(item);
-  const ok = persist(); renderHistory();
+  const ok = persist(); renderHistory(); cloudPutAnswer(item);
   status(!ok ? "Trình duyệt không cho lưu lại, câu này sẽ mất khi tải lại trang" : lost ? "Đã lưu chữ, nhưng không lưu được âm thanh" : clip ? "Đã lưu cả chữ và giọng nói" : "Đã lưu câu trả lời");
 };
 renderStreak();
@@ -2498,6 +2499,112 @@ renderHistory();
 nextQuestion();
 choose(0);
 
+/* ===== Accounts and sync (Firebase). Runs on the live site only; elsewhere the page works from this browser alone. =====
+   Saved to the signed-in account: name, display name, photo, Speaker ID, streak and written answers. Recordings never leave this device. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBS_zbqJfRJas30Jnq95amROJvkkRiuRPQ",
+  authDomain: "time-to-speak-518209.firebaseapp.com",
+  projectId: "time-to-speak-518209",
+  storageBucket: "time-to-speak-518209.firebasestorage.app",
+  messagingSenderId: "167250721087",
+  appId: "1:167250721087:web:20ecf7b09eccbe62b53b8a"
+};
+function loadScript(src){ return new Promise((ok, no) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => no(new Error("load " + src)); document.head.append(e); }); }
+function fbStart(){
+  if (!googleOK || cloud.ready) return cloud.ready;
+  const v = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+  cloud.ready = loadScript(v + "app-compat.js").then(() => Promise.all([loadScript(v + "auth-compat.js"), loadScript(v + "firestore-compat.js")])).then(() => {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    cloud.auth = firebase.auth(); cloud.db = firebase.firestore();
+    cloud.auth.getRedirectResult().catch(fbError);
+    cloud.auth.onAuthStateChanged(fbState);
+  }).catch(() => { cloud.ready = null; gShowManual(); });
+  return cloud.ready;
+}
+function fbError(e){
+  const m = {"auth/popup-closed-by-user": "Sign-in was cancelled.", "auth/cancelled-popup-request": "Sign-in was cancelled.", "auth/unauthorized-domain": "This website is not on the allowed list in Firebase yet.", "auth/network-request-failed": "Network problem. Check your connection and try again.", "permission-denied": "Your account could not be saved. The database rules may need to be published."}[e && e.code];
+  $("gErr").textContent = m || "Sign-in failed. Please try again."; $("gErr").hidden = false; $("gGo").disabled = false;
+  console.warn("firebase", e);
+}
+async function fbSignIn(){
+  $("gErr").hidden = true; $("gGo").disabled = true;
+  try { await fbStart(); } catch {}
+  if (!cloud.auth) { $("gGo").disabled = false; return; }
+  cloud.burst = true;
+  const provider = new firebase.auth.GoogleAuthProvider(); provider.setCustomParameters({prompt: "select_account"});
+  try { await cloud.auth.signInWithPopup(provider); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked") { try { await cloud.auth.signInWithRedirect(provider); return; } catch (e2) { cloud.burst = false; fbError(e2); return; } }
+    cloud.burst = false; fbError(e);
+  }
+  $("gGo").disabled = false;
+}
+function fbSignOut(){ if (cloud.auth) cloud.auth.signOut().catch(() => {}); }
+async function fbState(user){
+  if (!user) {   // signed out (or never signed in): forget the cached account
+    cloud.uid = null;
+    if (googleOK) { try { localStorage.removeItem("tts-name"); localStorage.removeItem("tts-prof"); } catch {} loginView(); }
+    return;
+  }
+  try { await cloudLoad(user); }
+  catch (e) { cloud.burst = false; fbError(e); fbSignOut(); return; }
+  if (cloud.burst) { cloud.burst = false; for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90); }
+}
+async function claimTid(uid){   // Speaker ID: random, unique, made once
+  const db = cloud.db;
+  for (let i = 0; i < 10; i++) {
+    const tid = makeTid(null);
+    try {
+      await db.runTransaction(async tx => {
+        const t = db.collection("tids").doc(tid);
+        if ((await tx.get(t)).exists) throw "taken";
+        tx.set(t, {uid});
+        tx.set(db.collection("users").doc(uid), {tid}, {merge: true});
+      });
+      return tid;
+    } catch (e) { if (e !== "taken" && !(e && e.code === "permission-denied")) throw e; }
+  }
+  throw new Error("Could not create a Speaker ID");
+}
+async function cloudLoad(user){
+  const db = cloud.db, ref = db.collection("users").doc(user.uid);
+  const snap = await ref.get(), d = snap.exists ? snap.data() : {};
+  const tid = d.tid || await claimTid(user.uid);
+  const info = {email: user.email || "", name: user.displayName || "", lastLogin: firebase.firestore.FieldValue.serverTimestamp()};
+  if (!snap.exists || !d.createdAt) info.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+  await ref.set(info, {merge: true});
+  // progress on this device belongs to whoever signed in here last: never mix two accounts
+  let owner = ""; try { owner = localStorage.getItem("tts-owner") || ""; } catch {}
+  if (owner && owner !== user.uid) { days = {}; saved = []; try { localStorage.setItem("tts-days", "{}"); } catch {} persist(); }
+  try { localStorage.setItem("tts-owner", user.uid); } catch {}
+  // streak: union of both, the higher count for each day
+  const cd = d.days || {}, merged = {...cd};
+  for (const k in days) merged[k] = Math.max(merged[k] || 0, days[k]);
+  days = merged; try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
+  if (JSON.stringify(merged) !== JSON.stringify(cd)) await ref.set({days: merged}, {merge: true});
+  // written answers: union of both (recordings stay where they were made)
+  const ans = await ref.collection("answers").get(), inCloud = new Set(), batch = db.batch();
+  ans.forEach(x => { const a = x.data(); inCloud.add(a.at); if (!saved.some(s => s.id === a.at)) saved.push({id: a.at, q: a.q, a: a.a}); });
+  let up = 0;
+  saved.forEach(s => { if (!inCloud.has(s.id) && up < 400) { up++; batch.set(ref.collection("answers").doc(String(s.id)), {q: s.q || "", a: s.a || "", at: s.id}); } });
+  if (up) await batch.commit();
+  saved.sort((a, b) => b.id - a.id); persist();
+  // profile shown on the Speaker ID card
+  const prev = readProf();
+  const prof = {name: user.displayName || "", given: "", picture: user.photoURL || "", sub: user.uid, at: (user.metadata && user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime) : new Date()).toISOString(), display: d.display || "", photo: d.photo || "", tid};
+  try { localStorage.setItem("tts-name", user.email || ""); localStorage.setItem("tts-prof", JSON.stringify(prof)); } catch {}
+  cloud.uid = user.uid;
+  loginView(); renderStreak(); renderHistory();
+}
+let profTimer = 0;
+function cloudProfileDirty(){
+  if (!cloud.uid) return;
+  clearTimeout(profTimer);
+  profTimer = setTimeout(() => { const p = readProf(); cloud.db.collection("users").doc(cloud.uid).set({display: p.display || "", photo: p.photo || ""}, {merge: true}).catch(e => console.warn("sync", e)); }, 500);
+}
+function cloudSaveDays(){ if (cloud.uid) cloud.db.collection("users").doc(cloud.uid).set({days}, {merge: true}).catch(e => console.warn("sync", e)); }
+function cloudPutAnswer(it){ if (cloud.uid) cloud.db.collection("users").doc(cloud.uid).collection("answers").doc(String(it.id)).set({q: it.q || "", a: it.a || "", at: it.id}).catch(e => console.warn("sync", e)); }
+function cloudDelAnswer(it){ if (cloud.uid) cloud.db.collection("users").doc(cloud.uid).collection("answers").doc(String(it.id)).delete().catch(e => console.warn("sync", e)); }
 /* note (Speak Machine): the pink "note?" window opens a typewriter sheet; the text stays in this browser */
 const BUDDHA = "data:image/webp;base64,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";
 const noteFab = $("noteFab"), notePanel = $("notePanel"), noteText = $("noteText");
@@ -2723,8 +2830,9 @@ function loginFx(on){
   for (let i = 0; i < 4; i++) setTimeout(errWin, i * 160);
   errTimer = setInterval(() => { if (!document.hidden) errWin(); }, 750);
 }
+const cloud = {uid: null, db: null, auth: null, burst: false, ready: null};
 const readProf = () => { try { return JSON.parse(localStorage.getItem("tts-prof") || "{}"); } catch { return {}; } };
-const saveProf = p => { try { localStorage.setItem("tts-prof", JSON.stringify(p)); } catch {} };
+const saveProf = p => { try { localStorage.setItem("tts-prof", JSON.stringify(p)); } catch {} cloudProfileDirty(); };
 const TID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O/1/I, easy to read out loud
 function makeTid(seed){
   let n;
@@ -2828,39 +2936,10 @@ function gShowManual(){
   $("gWrap").hidden = true; $("manual").style.display = "contents";
   $("loginNote").textContent = googleOK ? "Google sign-in could not load, so this is a demo sign-in. Your address stays in this browser." : "Google sign-in works on the live site. Here it is a demo sign-in: no password, and your address stays in this browser.";
 }
-function gSave(u){
-  for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);
-  setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || "", sub: u.sub || "", at: new Date().toISOString(), display: readProf().display || "", tid: readProf().tid || ""})); } catch {} loginView(); }, 700);
-}
-/* Google sign-in by full-page redirect (no popup, so popup blockers cannot stop it).
-   Google sends the person back to this page with the ID token in the address hash. */
-const G_REDIRECT = location.origin + "/";
-function gStart(){
-  const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-  const state = rnd(), nonce = rnd();
-  try { sessionStorage.setItem("tts-gstate", state + "." + nonce); } catch {}
-  location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({client_id: G_ID, redirect_uri: G_REDIRECT, response_type: "id_token", scope: "openid email profile", state, nonce, prompt: "select_account"}));
-}
-let gBack = null;   // result of coming back from Google: {ok:true,u} or {ok:false,msg}
-(function gReturn(){
-  if (!/[#&](id_token|error)=/.test(location.hash)) return;
-  const q = new URLSearchParams(location.hash.slice(1));
-  let saved = ""; try { saved = sessionStorage.getItem("tts-gstate") || ""; sessionStorage.removeItem("tts-gstate"); } catch {}
-  const [state, nonce] = saved.split(".");
-  history.replaceState(null, "", location.pathname + "#dang-nhap");
-  if (q.get("error")) { gBack = {ok: false, msg: q.get("error") === "access_denied" ? "Sign-in was cancelled." : "Google said: " + q.get("error")}; return; }
-  try {
-    const b = q.get("id_token").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const u = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
-    if (!state || q.get("state") !== state || u.nonce !== nonce || u.aud !== G_ID || !u.email) throw 0;
-    gBack = {ok: true, u};
-  } catch { gBack = {ok: false, msg: "Sign-in could not be checked. Please try again."}; }
-})();
 function gInit(){
   if (!googleOK) { gShowManual(); return; }
   $("manual").style.display = "none"; $("gWrap").hidden = false;
-  $("loginNote").textContent = "Signing in only tells the app your name and photo. Nothing is saved on a server.";
-  if (gBack) { const r = gBack; gBack = null; if (r.ok) gSave(r.u); else { $("gErr").textContent = r.msg; $("gErr").hidden = false; } }
+  $("loginNote").textContent = "Your name, photo, Speaker ID, streak and written answers are saved to your account. Recordings stay on this device.";
 }
 $("loginForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -2871,10 +2950,11 @@ $("loginForm").addEventListener("submit", e => {
   for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);   // a little burst of "errors" before it works
   setTimeout(() => { try { localStorage.setItem("tts-name", name); } catch {} const p = readProf(); p.at = new Date().toISOString(); saveProf(p); loginView(); }, 700);
 });
-$("logout").addEventListener("click", () => { try { localStorage.removeItem("tts-name"); localStorage.removeItem("tts-prof"); } catch {} $("loginName").value = ""; loginView(); });
+$("logout").addEventListener("click", () => { fbSignOut(); try { localStorage.removeItem("tts-name"); localStorage.removeItem("tts-prof"); } catch {} $("loginName").value = ""; loginView(); });
 loginView();
 if (!googleOK) gShowManual();
-$("gGo").addEventListener("click", gStart);
+$("gGo").addEventListener("click", fbSignIn);
+if (googleOK) fbStart();
 /* About Us language switch: VN is the original text, EN is the translation below */
 const ABOUT_EN = [
   "What is Time to Speak!?",
@@ -2928,9 +3008,9 @@ function showSite(){
   row("Speak Machine", "6 challenge modes: Normal, Plot Twist, Lucky Spin, Double Words, Double Twist, No Rewind");
   row("Speech to text", "Shows what you said as text. No scoring.");
   row("Sign-in", "Google (name, email and profile photo only)");
-  row("Your recordings", "Saved in your own browser. Not uploaded.");
+  row("Your data", "Streak and written answers sync to your account. Recordings stay on your device.");
   row("Music", "3 background songs on the Home page");
-  row("Last updated", "December 19, 2026");
+  row("Last updated", "December 20, 2026");
   row("Contact email", emailNode());
   const pb = document.createElement("button"); pb.type = "button"; pb.className = "lnk"; pb.textContent = "Privacy Policy"; pb.onclick = () => { location.href = "privacy.html"; };
   row("Policy", pb);

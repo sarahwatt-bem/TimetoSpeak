@@ -51,7 +51,7 @@ body{margin:0;background:#12080e;color:#fbe8f2;font:400 1rem/1.65 "DM Sans",syst
 <main class="pp-card">
 <header class="pp-head">
   <h1 id="dlgTitle">Privacy Policy</h1>
-  <p class="pp-date">Last Updated: December 19, 2026</p>
+  <p class="pp-date">Last Updated: December 20, 2026</p>
 </header>
 
 <article class="pp-sec">
@@ -67,14 +67,16 @@ body{margin:0;background:#12080e;color:#fbe8f2;font:400 1rem/1.65 "DM Sans",syst
     <h4><span class="l">A</span>Google Account Information</h4>
     <p>When you choose to sign in using Google, we may receive basic profile information associated with your Google Account, including:</p>
     <ul><li>Your name.</li><li>Your email address.</li><li>Your Google profile picture, if provided.</li></ul>
-    <p>This information is obtained through Google's authentication service and is used solely to identify your account, facilitate sign-in, and provide account-related functionality.</p>
+    <p>This information is obtained through Google's authentication service (provided through Google Firebase Authentication) and is used solely to identify your account, facilitate sign-in, and provide account-related functionality.</p>
+    <p>We also create a public Speaker ID for your account (for example, TTS-7K29P4). It is a randomly generated code that is not based on your name or email address.</p>
     <p>We do not request access to your Gmail messages, Google Drive files, contacts, or other Google services unless explicitly stated in a separate permission request.</p>
   </div>
   <div class="pp-sub">
     <h4><span class="l">B</span>Speaking Activity and User Content</h4>
     <p>When you use our speaking features, the website may process or store information such as:</p>
-    <ul><li>Speaking answers and practice history.</li><li>Daily practice streaks.</li><li>Completed speaking challenges.</li><li>Audio recordings created during speaking practice.</li></ul>
+    <ul><li>Speaking answers (the text of what you said) and practice history.</li><li>Daily practice streaks.</li><li>Completed speaking challenges.</li><li>Audio recordings created during speaking practice.</li><li>Your display name and the profile photo you choose.</li></ul>
     <p>These features are designed to help you track your learning progress and review your previous practice sessions.</p>
+    <p>When you are signed in, your display name, profile photo, Speaker ID, practice streak and saved written answers are stored in your account so you can see them on other devices. Audio recordings are not uploaded: they stay only in your browser on the device where they were made.</p>
   </div>
   <div class="pp-sub">
     <h4><span class="l">C</span>Technical Information</h4>
@@ -100,14 +102,14 @@ body{margin:0;background:#12080e;color:#fbe8f2;font:400 1rem/1.65 "DM Sans",syst
 <article class="pp-sec">
   <h3><span class="n">5</span>Data Storage and Security</h3>
   <p>We aim to minimize the amount of personal information we collect and retain.</p>
-  <ul><li><b>Local browser storage:</b> Speaking streaks, answers, and recordings are stored locally in your browser where supported by the website's current functionality.</li><li><b>Authentication information:</b> Information required for Google Sign-In and account management may be processed by our authentication provider.</li><li><b>Technical information:</b> Limited technical data may be processed by our hosting and infrastructure providers.</li></ul>
+  <ul><li><b>Local browser storage:</b> Audio recordings are stored only in your browser. Speaking streaks and answers are also kept in your browser so the website works quickly, and when you are not signed in they are stored there only.</li><li><b>Account storage:</b> When you are signed in, your profile information, Speaker ID, streak and written answers are stored in Google Cloud Firestore, a database provided by Google (Firebase). Access is restricted by security rules so that each person can read and change only their own data.</li><li><b>Authentication information:</b> Information required for Google Sign-In and account management is processed by Google Firebase Authentication.</li><li><b>Technical information:</b> Limited technical data may be processed by our hosting and infrastructure providers.</li></ul>
   <p>We take reasonable measures to protect information against unauthorized access, loss, alteration, or misuse. However, no method of electronic storage or internet transmission can be guaranteed to be completely secure.</p>
 </article>
 
 <article class="pp-sec">
   <h3><span class="n">6</span>Third-Party Services</h3>
   <p>Time to Speak! may rely on third-party services to operate, including:</p>
-  <ul><li><b>Google Authentication:</b> For account sign-in and identity verification.</li><li><b>Website hosting and infrastructure providers:</b> To host and deliver the website.</li><li><b>Other technical services:</b> Where necessary to support website features.</li></ul>
+  <ul><li><b>Google Authentication and Firebase:</b> For account sign-in, identity verification and storing your account data.</li><li><b>Website hosting and infrastructure providers:</b> To host and deliver the website.</li><li><b>Other technical services:</b> Where necessary to support website features.</li></ul>
   <p>These services may process limited information required to perform their respective functions. Their handling of information is also subject to their own privacy policies and terms.</p>
   <p>We do not authorize third-party services to use Google user data for unrelated purposes.</p>
 </article>
@@ -116,7 +118,8 @@ body{margin:0;background:#12080e;color:#fbe8f2;font:400 1rem/1.65 "DM Sans",syst
   <h3><span class="n">7</span>Data Retention and Deletion</h3>
   <p>We retain information only for as long as necessary to provide the website's functionality or fulfill legitimate operational and legal requirements.</p>
   <p>You can manage information stored locally through your browser settings. Clearing your browser's local storage or website data may permanently remove locally stored speaking progress, streaks, and recordings.</p>
-  <p>If you have an account and wish to request the deletion of account-related information, please contact us using the contact details provided below.</p>
+  <p>Account data (profile, Speaker ID, streak and written answers) is kept until you ask us to delete it or the account is removed. If you have an account and wish to request the deletion of account-related information, please contact us using the contact details provided below.</p>
+  <p>You can also delete individual saved answers inside the website at any time.</p>
   <p>You may also revoke Time to Speak!'s access to your Google Account through your Google Account security settings.</p>
 </article>
 
