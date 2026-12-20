@@ -259,6 +259,7 @@ input[type=range]{accent-color:var(--orange)}
 .login-card .cpy:hover{background:#c4609c;color:#fff}
 .login-card .info dd.mono,.login-card .info dd .mono{font:600 .8rem ui-monospace,Menlo,Consolas,monospace}
 .login-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#outBtns button{padding:7px 14px;font-size:.88rem}
 .login-card .nameform{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
 .login-card .nameform label{font:700 .85rem "DM Sans",var(--body);color:#6e2f56}
 .login-card .nameform .row{justify-content:flex-start}
@@ -497,7 +498,9 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
           <input id="nameEdit" maxlength="30" autocomplete="off" placeholder="Your name">
           <div class="row"><button type="submit" id="nameSave">Save</button><button type="button" class="ghost" id="nameCancel">Cancel</button></div>
         </div>
-        <div class="row" id="outBtns"><button type="button" class="ghost" id="editName">Edit name</button><button type="button" class="ghost" id="logout">Sign out</button></div>
+        <input type="file" id="photoIn" accept="image/*" hidden>
+        <p class="lerr" id="photoErr" role="alert" hidden></p>
+        <div class="row" id="outBtns"><button type="button" class="ghost" id="editPhoto">Edit photo</button><button type="button" class="ghost" id="resetPhoto" hidden>Reset photo</button><button type="button" class="ghost" id="editName">Edit name</button><button type="button" class="ghost" id="logout">Sign out</button></div>
       </div>
       <small id="loginNote"></small>
     </form>
@@ -2745,7 +2748,13 @@ function loginView(){
   $("hello").textContent = name ? "Welcome, " + shown + "!" : "";
   $("heartIc").hidden = !!name; $("welcomeIc").hidden = !name;
   $("mail").textContent = name || "";
-  $("avatar").hidden = !(name && prof.picture); if (name && prof.picture) $("avatar").src = prof.picture;
+  $("avatar").hidden = !name;
+  if (name) {
+    const ini = ((shown || "?").trim()[0] || "?").toUpperCase().replace(/[<>&"]/g, "?");
+    $("avatar").src = prof.photo || prof.picture || "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f3a7cf"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#6e2f56">' + ini + '</text></svg>');
+    $("resetPhoto").hidden = !prof.photo;
+  }
+  $("photoErr").hidden = true;
   if (name) {
     $("iDisplay").textContent = shown;
     $("iMail").textContent = name;
@@ -2761,6 +2770,25 @@ function editName(on){
   if (on) { $("nameEdit").value = readProf().display || $("iDisplay").textContent; $("nameEdit").focus(); $("nameEdit").select(); }
   hussRing(true);
 }
+/* Edit photo: pick a picture, crop it to a square and keep a small copy in this browser */
+$("editPhoto").addEventListener("click", () => $("photoIn").click());
+$("resetPhoto").addEventListener("click", () => { const p = readProf(); delete p.photo; saveProf(p); loginView(); });
+$("photoIn").addEventListener("change", () => {
+  const f = $("photoIn").files[0]; $("photoIn").value = "";
+  if (!f) return;
+  const fail = m => { $("photoErr").textContent = m; $("photoErr").hidden = false; hussRing(true); };
+  if (!/^image\//.test(f.type)) { fail("Please choose an image file."); return; }
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const side = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas");
+    c.width = c.height = 256;
+    c.getContext("2d").drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+    URL.revokeObjectURL(url);
+    const p = readProf(); p.photo = c.toDataURL("image/jpeg", 0.85); saveProf(p); loginView();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); fail("That picture could not be opened. Try a JPG or PNG."); };
+  im.src = url;
+});
 $("copyId").addEventListener("click", async () => {
   const id = $("iId").textContent, b = $("copyId");
   try { await navigator.clipboard.writeText(id); b.textContent = "Copied!"; }
