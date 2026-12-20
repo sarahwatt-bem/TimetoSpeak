@@ -263,6 +263,22 @@ input[type=range]{accent-color:var(--orange)}
 .login-card .nameform{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
 .login-card .nameform label{font:700 .85rem "DM Sans",var(--body);color:#6e2f56}
 .login-card .nameform .row{justify-content:flex-start}
+.login-card button.delacct{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;margin:4px 0 0;padding:3px 12px 3px 8px;font:700 .74rem "DM Sans",var(--body);color:#c01f2f;background:#fff;border:1.5px solid #d6202a;border-radius:999px;box-shadow:none;cursor:pointer}
+.login-card button.delacct:hover{background:#d6202a;color:#fff}
+.delacct img{width:20px;height:auto;display:block}
+.blink{animation:alertblink 1s steps(1,end) infinite}
+@keyframes alertblink{0%{opacity:1}50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+.del-list{margin:6px 0 12px;padding-left:1.2em}
+.dlg label,.dlg .chk span{color:#fbe8f2;font-weight:600}
+.dlg .chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:.92rem}
+.dlg .chk input{margin-top:5px;accent-color:#f3a7cf}
+.dlg input[type=text]{width:100%;margin:4px 0 8px;padding:9px 12px;border-radius:10px;border:2px solid #f3a7cf;background:#26121e;color:#fff;font:600 1rem "DM Sans",sans-serif}
+.dlg .del-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.dlg .del-row button{font:700 .95rem "DM Sans",sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer;border:2px solid #f3a7cf;background:transparent;color:#fbe8f2}
+.dlg .del-row button.danger{background:#d6202a;border-color:#d6202a;color:#fff}
+.dlg .del-row button:disabled{opacity:.4;cursor:not-allowed}
+.dlg .del-err{color:#ffb4bd;margin:6px 0 0;font-weight:600}
 .login-card .welcome-ic{width:230px;max-width:90%;height:auto}
 #huss{position:absolute;left:-46px;top:-46px;pointer-events:none;overflow:visible}
 #huss text{font:600 24px "Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;fill:#b04a88;letter-spacing:.5px}
@@ -501,6 +517,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
         <input type="file" id="photoIn" accept="image/*" hidden>
         <p class="lerr" id="photoErr" role="alert" hidden></p>
         <div class="row" id="outBtns"><button type="button" class="ghost" id="editPhoto">Edit photo</button><button type="button" class="ghost" id="resetPhoto" hidden>Reset photo</button><button type="button" class="ghost" id="editName">Edit name</button><button type="button" class="ghost" id="logout">Sign out</button></div>
+        <button type="button" class="delacct" id="delAcct"><img src="data:image/webp;base64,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" alt="" class="blink"><span>Delete account</span></button>
       </div>
       <small id="loginNote"></small>
     </form>
@@ -2981,6 +2998,55 @@ function setAboutLang(l, save){
 $("langVi").addEventListener("click", () => setAboutLang("vi", true));
 $("langEn").addEventListener("click", () => setAboutLang("en", true));
 try { if (localStorage.getItem("tts-lang") === "en") setAboutLang("en"); } catch {}
+/* Delete account: removes the cloud data, the sign-in itself, and (if ticked) what is saved on this device */
+function showDelete(){
+  const box = document.createElement("div");
+  box.innerHTML = '<h2 id="dlgTitle">Delete your account?</h2><p class="site-sub">This cannot be undone</p>' +
+    '<p>This permanently deletes:</p><ul class="del-list"><li>Your profile, photo and Speaker ID</li><li>Your streak and saved written answers in your account</li><li>Your sign-in with Time to Speak!</li></ul>' +
+    '<p>Recordings are only on your own devices and are not touched, unless you tick the box below.</p>' +
+    '<label class="chk"><input type="checkbox" id="delLocal"><span>Also clear the streak, answers and recordings saved on this device</span></label>' +
+    '<label for="delType">Type DELETE to confirm</label><input type="text" id="delType" autocomplete="off" placeholder="DELETE">' +
+    '<p class="del-err" id="delErr" role="alert" hidden></p>' +
+    '<div class="del-row"><button type="button" class="danger" id="delGo" disabled>Delete my account</button><button type="button" id="delNo">Cancel</button></div>';
+  showDlg(box, $("delAcct"));
+  const go = box.querySelector("#delGo"), typed = box.querySelector("#delType"), err = box.querySelector("#delErr");
+  typed.addEventListener("input", () => { go.disabled = typed.value.trim() !== "DELETE"; });
+  box.querySelector("#delNo").addEventListener("click", hideDlg);
+  go.addEventListener("click", async () => {
+    go.disabled = true; typed.disabled = true; go.textContent = "Deleting…"; err.hidden = true;
+    try { await deleteAccount(box.querySelector("#delLocal").checked); hideDlg(); $("gErr").textContent = "Your account and its data were deleted."; $("gErr").hidden = false; }
+    catch (e) {
+      console.warn("delete", e);
+      err.textContent = e && (e.code === "auth/popup-blocked" || e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") ? "Please sign in again in the pop-up window (and allow pop-ups for this site), then try once more." : e && e.code === "permission-denied" ? "The database rules do not allow this yet. Publish the latest rules in Firebase and try again." : "Something went wrong and nothing was finished. Please try again.";
+      err.hidden = false; go.disabled = false; typed.disabled = false; go.textContent = "Delete my account";
+    }
+  });
+  typed.focus();
+}
+async function deleteAccount(alsoLocal){
+  if (cloud.uid && cloud.auth && cloud.auth.currentUser) {
+    const user = cloud.auth.currentUser, uid = user.uid;
+    const last = user.metadata && user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
+    if (Date.now() - last > 4 * 60 * 1000) await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());   // Firebase wants a fresh sign-in before deleting
+    const db = cloud.db, ref = db.collection("users").doc(uid), tid = readProf().tid;
+    const ans = await ref.collection("answers").get(), refs = [];
+    ans.forEach(x => refs.push(x.ref));
+    for (let i = 0; i < refs.length; i += 400) { const b = db.batch(); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
+    if (tid) await db.collection("tids").doc(tid).delete();
+    await ref.delete();
+    await user.delete();
+    cloud.uid = null;
+  }
+  try { ["tts-name", "tts-prof", "tts-owner"].forEach(k => localStorage.removeItem(k)); } catch {}
+  if (alsoLocal) {
+    days = {}; saved = [];
+    try { ["tts-days", "tts-answers", "tts-note", "tts-liked"].forEach(k => localStorage.removeItem(k)); } catch {}
+    try { indexedDB.deleteDatabase("time-to-speak"); } catch {}
+    renderStreak(); renderHistory();
+  }
+  loginView();
+}
+$("delAcct").addEventListener("click", showDelete);
 /* About Us dialogs: Website info and Privacy Policy (the policy has its own address: #privacy-policy) */
 const CONTACT_EMAIL = "";   // put your support email here, it shows up in Website info and in the policy
 const SITE_URL = "https://timetospeak-i3t2.vercel.app/";
