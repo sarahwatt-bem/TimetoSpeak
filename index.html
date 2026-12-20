@@ -255,7 +255,9 @@ input[type=range]{accent-color:var(--orange)}
 .login-card .info>div:first-child{border-top:0}
 .login-card .info dt{color:#8a3d6c;flex:none}
 .login-card .info dd{margin:0;color:#4a1f3a;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
-.login-card .info dd.mono{font:600 .8rem ui-monospace,Menlo,Consolas,monospace}
+.login-card .cpy{font:700 .72rem "DM Sans",var(--body);color:#6e2f56;background:#fff;border:1.5px solid #c4609c;border-radius:999px;padding:1px 9px;margin-left:6px;cursor:pointer;box-shadow:none;vertical-align:middle}
+.login-card .cpy:hover{background:#c4609c;color:#fff}
+.login-card .info dd.mono,.login-card .info dd .mono{font:600 .8rem ui-monospace,Menlo,Consolas,monospace}
 .login-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .login-card .nameform{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
 .login-card .nameform label{font:700 .85rem "DM Sans",var(--body);color:#6e2f56}
@@ -486,10 +488,8 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
         <p class="mail" id="mail"></p>
         <dl class="info" id="info">
           <div><dt>Display name</dt><dd id="iDisplay"></dd></div>
-          <div id="rGoogle"><dt>Google name</dt><dd id="iName"></dd></div>
           <div><dt>Email</dt><dd id="iMail"></dd></div>
-          <div><dt>Speaker ID</dt><dd id="iId" class="mono"></dd></div>
-          <div id="rSub"><dt>Google ID</dt><dd id="iSub" class="mono"></dd></div>
+          <div><dt>Speaker ID</dt><dd><span id="iId" class="mono"></span> <button type="button" class="cpy" id="copyId">Copy ID</button></dd></div>
           <div><dt>Signed in</dt><dd id="iWhen"></dd></div>
         </dl>
         <div class="nameform" id="nameForm" hidden>
@@ -2722,6 +2722,19 @@ function loginFx(on){
 }
 const readProf = () => { try { return JSON.parse(localStorage.getItem("tts-prof") || "{}"); } catch { return {}; } };
 const saveProf = p => { try { localStorage.setItem("tts-prof", JSON.stringify(p)); } catch {} };
+const TID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O/1/I, easy to read out loud
+function makeTid(seed){
+  let n;
+  if (seed) {   // same Google account gives the same ID on every device
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (const c of seed) { const k = c.charCodeAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    n = ((a >>> 0) * 1024 + ((b >>> 0) % 1024)) % 1073741824;   // 30 bits
+  } else n = crypto.getRandomValues(new Uint32Array(1))[0] % 1073741824;
+  let out = ""; for (let i = 0; i < 6; i++) { out = TID_CHARS[n % 32] + out; n = Math.floor(n / 32); }
+  return "TTS-" + out;
+}
 function shortId(str){ let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return "TS-" + h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7); }
 function loginView(){
   let name = "";
@@ -2735,10 +2748,9 @@ function loginView(){
   $("avatar").hidden = !(name && prof.picture); if (name && prof.picture) $("avatar").src = prof.picture;
   if (name) {
     $("iDisplay").textContent = shown;
-    $("iName").textContent = prof.name || "—"; $("rGoogle").hidden = !prof.name;
     $("iMail").textContent = name;
-    $("iId").textContent = shortId(prof.sub || name);
-    $("iSub").textContent = prof.sub || ""; $("rSub").hidden = !prof.sub;
+    if (!prof.tid) { prof.tid = makeTid(prof.sub); saveProf(prof); }   // made once, never changes
+    $("iId").textContent = prof.tid;
     $("iWhen").textContent = prof.at ? new Date(prof.at).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "—";
   }
   $("nameForm").hidden = true; $("outBtns").hidden = false;
@@ -2749,6 +2761,12 @@ function editName(on){
   if (on) { $("nameEdit").value = readProf().display || $("iDisplay").textContent; $("nameEdit").focus(); $("nameEdit").select(); }
   hussRing(true);
 }
+$("copyId").addEventListener("click", async () => {
+  const id = $("iId").textContent, b = $("copyId");
+  try { await navigator.clipboard.writeText(id); b.textContent = "Copied!"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("iId")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Press Ctrl+C"; }
+  setTimeout(() => { b.textContent = "Copy ID"; }, 1600);
+});
 $("editName").addEventListener("click", () => editName(true));
 $("nameCancel").addEventListener("click", () => editName(false));
 function saveName(){
@@ -2784,7 +2802,7 @@ function gShowManual(){
 }
 function gSave(u){
   for (let i = 0; i < 6; i++) setTimeout(errWin, i * 90);
-  setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || "", sub: u.sub || "", at: new Date().toISOString(), display: readProf().display || ""})); } catch {} loginView(); }, 700);
+  setTimeout(() => { try { localStorage.setItem("tts-name", u.email); localStorage.setItem("tts-prof", JSON.stringify({name: u.name || "", given: u.given_name || "", picture: u.picture || "", sub: u.sub || "", at: new Date().toISOString(), display: readProf().display || "", tid: readProf().tid || ""})); } catch {} loginView(); }, 700);
 }
 /* Google sign-in by full-page redirect (no popup, so popup blockers cannot stop it).
    Google sends the person back to this page with the ID token in the address hash. */
