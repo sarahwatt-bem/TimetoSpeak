@@ -404,6 +404,27 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
 .lives .m.gone img{filter:grayscale(1);opacity:.25;transform:scale(.85)}
 .lives .m.gone::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;background:var(--red);border-radius:2px;transform:rotate(-35deg)}
 .lives .m.hit{animation:pop .5s ease-out}
+.hintbtn{align-self:flex-start;margin:0 0 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:800 .9rem var(--body);cursor:pointer}
+.hintbtn:hover{border-color:var(--orange)}
+.hintbtn[hidden],.hint[hidden]{display:none!important}
+.hint{margin:0 0 10px;padding:12px 14px;border-radius:14px;border:2px dashed var(--orange);background:var(--card);animation:pop .4s ease-out;display:flex;flex-direction:column;gap:10px;text-align:left}
+.hint .hhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.hint .hhead b{font:800 .95rem var(--display);letter-spacing:.08em}
+.hint .hhead span{color:var(--soft);font-weight:700;font-size:.9rem}
+.hint .hchips{display:flex;flex-wrap:wrap;gap:6px}
+.hint .hchips span{background:var(--dot);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.8rem;color:var(--ink)}
+.hint .hsec{display:flex;flex-direction:column;gap:3px;padding-top:8px;border-top:2px dashed var(--line);min-width:0}
+.hint p{margin:0;min-width:0;overflow-wrap:anywhere}
+.hint .heyebrow{color:var(--orange);font:800 .78rem var(--body);letter-spacing:.08em}
+.hint .hvi,.hint .hvi2{color:var(--soft);font-weight:600;font-size:.88rem;line-height:1.45}
+.hint .hq{font-style:italic;font-weight:700;font-size:.98rem;line-height:1.45}
+.hint .hflow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:2px 0}
+.hint .hflow span{background:var(--yellow);color:#4a2b17;border-radius:999px;padding:1px 10px;font-weight:800;font-size:.82rem}
+.hint .hflow i{color:var(--orange);font-style:normal;font-weight:800}
+.hint .hvoc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.92rem;line-height:1.45}
+.hint .hvoc li{border:0;padding:0;background:none;overflow-wrap:anywhere}
+.hint .hvoc em{color:var(--soft)}
+.hint .hmore{align-self:flex-start;border:0;background:none;color:var(--soft);font:800 .85rem var(--body);cursor:pointer;padding:2px 0}
 .need .badge{background:var(--red);color:var(--on);border-radius:999px;padding:2px 10px}
 .need button.w{border:0;font-family:var(--body);font-size:.85rem;padding:2px 10px;color:var(--ink);background:var(--dot);cursor:pointer}
 .need button.w:hover{background:var(--yellow)}
@@ -689,6 +710,8 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <p class="twist only-machine" id="twist" hidden></p>
       <p class="twist only-machine" id="twist2" hidden></p>
       <div class="lives only-machine" id="lives" hidden aria-live="polite"></div>
+      <button type="button" class="hintbtn only-machine" id="hintBtn" aria-expanded="false" hidden>💡 Gợi ý</button>
+      <div class="hint only-machine" id="hint" hidden aria-live="polite"></div>
       <div class="row only-home">
         <button id="listen">🔊 Nghe câu hỏi</button>
         <button id="next">Câu khác →</button>
@@ -2029,12 +2052,161 @@ function renderLives(hitIdx){
   }
   box.setAttribute("aria-label", "Còn " + lives + " trên " + LIVES_MAX + " lần nhắc nhở");
 }
+/* Speak Machine hints v3: eight numbered sections. The outline follows the task format (9 formats), then tone ("Be ..."), audience ("Talk to ..."), topic vocabulary with example phrases, a small challenge, and help for twists and for getting stuck */
+const HINT = {
+  explain: {
+    open: ["The main reason behind this is ___.", "Honestly, the first thing that comes to mind is ___.", "If I had to put it simply, I'd say ___.", "It might sound odd, but ___.", "The way I see it, ___ matters because ___."],
+    mid: ["To put it simply, ___.", "For example, ___.", "What most people overlook is ___.", "On the one hand ___; on the other hand ___.", "Here's what happened to me once: ___."],
+    end: ["That's why I believe ___.", "So in the end, ___ is what counts.", "If you asked me again tomorrow, I'd still say ___.", "Long story short: ___."]
+  },
+  tell: {
+    open: ["You won't believe what happened: ___.", "I have some news: ___.", "Sit down, because ___.", "I've been meaning to tell you ___.", "It all started when ___."],
+    mid: ["At first, everything seemed normal, but ___.", "Then, out of nowhere, ___.", "The hardest part was ___.", "I felt ___ because ___.", "What I realised was ___."],
+    end: ["Looking back, it was definitely ___.", "I wanted you to hear it from me.", "Thank you for listening, it means a lot.", "Next, I'm going to ___."]
+  },
+  convince: {
+    open: ["I genuinely believe that ___.", "Hear me out: ___.", "I know what you're thinking, but ___.", "Can I ask you something? What if ___?", "I understand your side, and still ___."],
+    mid: ["Here's why this makes sense: ___.", "Think about the cost: ___ versus the benefit: ___.", "You might say ___, but the truth is ___.", "Look at it from your point of view: ___.", "Here's a fair deal: ___."],
+    end: ["So, I hope you'll consider ___.", "All I'm asking is ___.", "Give it a try, and if ___, we'll ___.", "So what do you say?"]
+  },
+  react: {
+    open: ["Okay, here's what I think we should do: ___.", "Okay, deep breath. First, I'd ___.", "My first instinct would be ___.", "Honestly, I'd probably freeze for a second, then ___.", "Let me explain, because it looks worse than it is: ___."],
+    mid: ["The first thing I'd suggest is ___.", "Then I'd ___, which would make ___.", "I'd avoid ___ and choose ___.", "If that doesn't work, plan B is ___.", "Luckily, I could ___."],
+    end: ["Hopefully, this will solve the problem.", "Next time, I'll definitely ___.", "And that's how I'd handle it.", "The lesson? ___."]
+  },
+  describe: {
+    open: ["The first thing you'd notice is ___.", "Picture this: ___.", "It's hard to describe, but ___ comes close.", "Imagine walking in and seeing ___.", "If I had to pick three words, they'd be ___, ___ and ___."],
+    mid: ["What makes it particularly interesting is ___.", "What I love most is ___, especially when ___.", "You can almost hear ___ and smell ___.", "There's one tiny detail: ___.", "It reminds me of ___ because ___."],
+    end: ["And that's why it stands out to me.", "That's the picture I carry in my head.", "If you ever get the chance, ___.", "Overall, it feels like ___."]
+  },
+  general: {
+    open: ["Well, that's an interesting question: ___.", "That's a great question. I'd say ___.", "Let me think... Okay, ___.", "For me, it really depends on ___.", "I'd start by saying ___."],
+    mid: ["There are a couple of ways to look at this: ___.", "The reason is ___.", "For instance, ___.", "What's interesting is ___.", "I remember ___, and it taught me ___."],
+    end: ["Ultimately, it comes down to ___.", "To sum up, ___.", "That's about it, but ___.", "All in all, ___."]
+  },
+  ask: {
+    open: ["I was wondering if I could ___.", "Do you have a minute? I'd like to ask about ___.", "I hope it's okay to ask, but ___.", "There's something I'd love your help with: ___.", "This is a bit awkward, but ___."],
+    mid: ["The reason I'm asking is ___.", "I'd make up for it by ___.", "I know ___ is a lot, so I could ___.", "Here's what I have in mind: ___.", "It would mean a lot because ___."],
+    end: ["I'd really appreciate your consideration.", "Would that be possible?", "No pressure, just let me know.", "Thanks for even considering it."]
+  },
+  introduce: {
+    open: ["Let me introduce you to ___.", "Have you ever wondered what ___ is really like?", "Welcome! Today I'd like to show you ___.", "If you've never heard of ___, you're in for a treat.", "Let me tell you what makes ___ special."],
+    mid: ["What you should know about it is ___.", "It's best known for ___.", "The first thing to try is ___, then ___.", "A local tip: ___.", "What surprises most people is ___."],
+    end: ["I think you'll find it quite interesting.", "Trust me, you won't forget ___.", "Come and see ___ for yourself.", "I promise you'll leave with ___."]
+  },
+  complain: {
+    open: ["I'm afraid there's a problem with ___.", "I'm sorry to bother you, but ___.", "This is the third time ___, and I'm running out of patience.", "Excuse me, could we talk about ___?", "I don't want to make a scene, but ___."],
+    mid: ["What makes this particularly frustrating is ___.", "I expected ___, but I got ___.", "It has affected me by ___.", "As you can see, ___ was supposed to ___.", "Let me give you the details: ___."],
+    end: ["I'd appreciate it if this could be resolved.", "What I'd like is ___.", "How can we fix this today?", "If nothing changes, I'll have to ___."]
+  }
+};
+const HINT_META = {
+  explain: {name: "Giải thích", tip: "Giải thích nguyên nhân trước, sau đó đưa ra ví dụ cụ thể.", flow: ["What?", "Why?", "Example?", "Result?"], words: [["as a result", "kết quả là", "As a result, I stopped ___."], ["in particular", "đặc biệt là", "In particular, ___ stands out."], ["that's because", "đó là vì", "That's because ___."], ["for instance", "chẳng hạn", "For instance, last week ___."]]},
+  tell: {name: "Thông báo / kể chuyện", tip: "Kể theo trình tự thời gian, thêm một chi tiết bất ngờ.", flow: ["Setting", "What happened?", "Reaction", "Ending"], words: [["suddenly", "đột nhiên", "Suddenly, the lights went out."], ["at first", "lúc đầu", "At first, I thought ___."], ["to my surprise", "tôi bất ngờ là", "To my surprise, ___."], ["in the end", "cuối cùng", "In the end, we ___."]]},
+  convince: {name: "Thuyết phục", tip: "Đưa ra lợi ích, bằng chứng hoặc ví dụ, sau đó xử lý một ý kiến phản đối.", flow: ["Opinion", "Benefits", "Evidence", "Call to action"], words: [["worthwhile", "đáng bỏ công", "It's a worthwhile risk."], ["compelling", "thuyết phục", "The evidence is compelling."], ["as opposed to", "thay vì", "___ as opposed to ___."], ["I'd urge you to", "tôi mong bạn", "I'd urge you to ___."]]},
+  react: {name: "Xử lý tình huống", tip: "Đừng chỉ nói vấn đề. Hãy đưa ra ít nhất hai giải pháp.", flow: ["Identify", "Suggest", "Explain", "Resolve"], words: [["the first step", "bước đầu tiên", "The first step is to ___."], ["in the meantime", "trong lúc đó", "In the meantime, I'd ___."], ["backup plan", "phương án dự phòng", "My backup plan is ___."], ["sort it out", "giải quyết ổn thỏa", "We can sort it out by ___."]]},
+  describe: {name: "Miêu tả", tip: "Sử dụng giác quan, đặc điểm nổi bật và cảm nhận cá nhân.", flow: ["Appearance", "Details", "Impression", "Feeling"], words: [["eye-catching", "bắt mắt", "It's an eye-catching ___."], ["vivid", "sống động", "I have a vivid memory of ___."], ["stands out", "nổi bật", "What stands out is ___."], ["gives off a vibe", "toát ra cảm giác", "It gives off a ___ vibe."]]},
+  general: {name: "Trả lời chung", tip: "Chọn một góc nhìn đơn giản rồi phát triển nó.", flow: ["Opinion", "Reason", "Example", "Wrap-up"], words: [["it depends on", "còn tùy vào", "It depends on ___."], ["generally speaking", "nói chung", "Generally speaking, ___."], ["from my perspective", "theo góc nhìn của tôi", "From my perspective, ___."], ["on the whole", "nhìn chung", "On the whole, ___."]]},
+  ask: {name: "Đề nghị / xin phép", tip: "Nói rõ điều bạn muốn, lý do và thể hiện sự tôn trọng người nghe.", flow: ["Request", "Reason", "Offer", "Thanks"], words: [["would it be possible", "liệu có thể", "Would it be possible to ___?"], ["I'd be grateful", "tôi sẽ rất biết ơn", "I'd be grateful if ___."], ["in return", "đổi lại", "In return, I could ___."], ["if you don't mind", "nếu bạn không phiền", "If you don't mind, ___."]]},
+  introduce: {name: "Giới thiệu", tip: "Giới thiệu tổng quan trước, sau đó chọn 2–3 điểm nổi bật.", flow: ["Overview", "Highlight 1", "Highlight 2", "Invitation"], words: [["known for", "nổi tiếng về", "It's known for ___."], ["a must-try", "nhất định phải thử", "It's a must-try."], ["unique", "độc đáo", "What's unique is ___."], ["worth a visit", "đáng ghé thăm", "It's worth a visit because ___."]]},
+  complain: {name: "Phàn nàn", tip: "Nói rõ vấn đề, ảnh hưởng và mong muốn được giải quyết.", flow: ["Problem", "Impact", "Request", "Deadline"], words: [["frustrating", "bực bội", "It's really frustrating that ___."], ["unacceptable", "không thể chấp nhận", "This is unacceptable because ___."], ["resolve", "giải quyết", "Could you resolve ___?"], ["compensation", "đền bù", "I'd like some compensation for ___."]]}
+};
+const HINT_TONES = [
+  [/persuasive|convincing|charismatic|defensive|motivational/, "Nghe thuyết phục: nhấn mạnh lợi ích và dùng câu khẳng định chắc chắn.", ["This is exactly why I believe ___.", "Here's what you gain: ___.", "There's no doubt that ___."]],
+  [/confident|assertive|ambitious/, "Nói rõ ràng, bỏ bớt ngập ngừng, giữ nhịp đều.", ["Let me be clear: ___.", "I'm absolutely sure that ___.", "That's not up for debate: ___."]],
+  [/sincere|compassionate|reassuring|comforting|supportive|encouraging|warm|friendly|patient|charming/, "Chân thành: dùng cảm xúc cá nhân và cách nói thật lòng.", ["To be completely honest, ___.", "I genuinely care about ___.", "It means so much to me that ___."]],
+  [/professional|diplomatic|polite|balanced|analytical|cautious|respectful|reasonable/, "Dùng từ chính xác, giữ giọng bình tĩnh và gọn gàng.", ["I would like to address ___.", "With all due respect, ___.", "Let me outline the key points: ___."]],
+  [/excited|enthusiastic|energetic|amazed|passionate|proud|fascinated|optimistic|hopeful|engaging/, "Nói đầy năng lượng, để sự hào hứng lộ ra trong giọng.", ["I can't wait to ___!", "That's absolutely amazing because ___.", "You have no idea how much ___!"]],
+  [/serious|urgent/, "Chậm lại một chút và nhấn vào những điểm quan trọng.", ["What makes this situation particularly important is ___.", "I need you to understand ___.", "This is not a small matter: ___."]],
+  [/emotional|nostalgic|reflective|thoughtful|philosophical|romantic/, "Dùng từ ngữ biểu cảm và nói ra cảm giác thật của bạn.", ["I honestly can't describe how much ___ meant to me.", "I still remember how ___ felt.", "Sometimes I wonder whether ___."]],
+  [/entertaining|funny|humorous|playful|sarcastic|creative|imaginative|memorable/, "Tinh nghịch, phản ứng phóng đại, giữ người nghe luôn thích thú.", ["And the funniest part? I wasn't expecting that at all!", "Oh sure, because ___ is totally normal.", "Plot twist: ___."]],
+  [/nervous|frightened|terrified|suspicious|disturbed|unsettled|confused|embarrassed|mysterious|dramatic/, "Nói ngắt quãng, hạ giọng hoặc tăng nhịp như đang căng thẳng.", ["Wait... did you hear that? ___.", "I don't know how to say this, but ___.", "Something is very wrong: ___."]],
+  [/inspiring/, "Nói như đang truyền lửa cho người nghe.", ["If I can ___, so can you.", "Don't wait for ___; start today.", "Every big change begins with ___."]],
+  [/apologetic/, "Nhận lỗi trước, giải thích sau.", ["I'm truly sorry for ___.", "I should have ___, and I didn't.", "Let me make it right by ___."]],
+  [/curious/, "Hỏi ngược lại, tò mò từng chi tiết.", ["I'm curious: why ___?", "What would happen if ___?", "Tell me more about ___."]]
+];
+const HINT_AUDIENCE = [
+  [/investor|venture|sponsor/, "nhà đầu tư", "Chuyên nghiệp, tự tin, tập trung vào giá trị.", "I'd like to highlight an opportunity that I believe has significant potential."],
+  [/employer|boss|manager|director|interviewer|client|supervisor|\bCEO/, "sếp / nhà tuyển dụng", "Lịch sự, rõ ràng, hướng đến giải pháp.", "I understand the priorities here, so I'd like to propose ___."],
+  [/police|judge|detective|journalist|reporter|scientist|professor|teacher|committee|lawyer|doctor|officer|guard/, "người có chuyên môn / thẩm quyền", "Trang trọng, bình tĩnh, trả lời thẳng vào câu hỏi.", "To answer that directly, ___."],
+  [/best friend|friend|classmate|roommate|sibling|partner|cousin/, "bạn bè", "Thân mật, dùng dạng rút gọn (don't, I'm) và kể bằng chuyện cá nhân.", "Okay, you won't believe what just happened!"],
+  [/family|parent|mother|father|grand|aunt|uncle|sister|brother/, "gia đình", "Ấm áp, cá nhân, quan tâm đến cảm xúc của người nghe.", "I know this might surprise you, but ___."],
+  [/neighbo|stranger|receptionist|waiter|passenger|driver|customer|shop/, "người xung quanh", "Lịch sự, gần gũi và đi thẳng vào việc.", "Excuse me, I hope you don't mind, but ___."],
+  [/fan|follower|audience|podcast|viewer|subscriber|crowd|host|society|group of/, "khán giả / người theo dõi", "Nhiều năng lượng, thu hút, nói như đang trên sân khấu.", "Hey everyone, you're going to love this: ___!"]
+];
+const HINT_TOPICS = [
+  [/police|security|crime|judge|court|thief|detective|evidence|witness|stole|suspect/i, [["evidence", "bằng chứng", "There's no evidence of ___."], ["suspect", "nghi phạm", "I'm not the suspect; ___ is."], ["witness", "nhân chứng", "A witness saw ___."], ["alibi", "chứng cứ ngoại phạm", "My alibi is ___."], ["investigate", "điều tra", "Please investigate ___."], ["footage", "đoạn ghi hình", "The footage shows ___."]]],
+  [/investor|pitch|startup|business|product|brand|sponsor|customers?\b/i, [["compelling", "thuyết phục, hấp dẫn", "a compelling idea"], ["opportunity", "cơ hội", "a once-in-a-lifetime opportunity"], ["investment", "sự đầu tư", "a smart investment"], ["potential", "tiềm năng", "huge potential for growth"], ["launch", "ra mắt", "We launch next month."], ["demand", "nhu cầu", "growing demand for ___"]]],
+  [/\bboss|\bjobs?\b|\boffice\b|colleague|manager|interview|company|employee|\bCEO|career|director|employer|salary/i, [["deadline", "hạn chót", "meet the deadline"], ["promotion", "thăng chức", "get a promotion"], ["teamwork", "làm việc nhóm", "Teamwork made it possible."], ["workload", "khối lượng việc", "a heavy workload"], ["responsibility", "trách nhiệm", "take responsibility for ___"], ["strategy", "chiến lược", "a long-term strategy"]]],
+  [/teacher|school|exam|student|class|professor|homework|assignment|university|classmate/i, [["assignment", "bài tập", "hand in an assignment"], ["scholarship", "học bổng", "win a scholarship"], ["revision", "ôn tập", "last-minute revision"], ["lecture", "bài giảng", "a boring lecture"], ["pressure", "áp lực", "under a lot of pressure"], ["achievement", "thành tích", "a great achievement"]]],
+  [/friend|family|mother|father|sister|brother|grand|neighbo|roommate|partner|parents|sibling|pet\b/i, [["support", "ủng hộ", "I'll always support you."], ["trust", "tin tưởng", "It's hard to rebuild trust."], ["misunderstanding", "hiểu lầm", "It was just a misunderstanding."], ["personal space", "không gian riêng", "I need some personal space."], ["bond", "sự gắn kết", "a strong bond"], ["care about", "quan tâm", "I care about you."]]],
+  [/phone|app\b|internet|social media|video|followers|online|robot|AI\b|technology|viral|podcast|screenshot|group chat/i, [["privacy", "quyền riêng tư", "protect your privacy"], ["go viral", "nổi như cồn", "It went viral overnight."], ["notification", "thông báo", "turn off notifications"], ["addicted", "nghiện", "addicted to scrolling"], ["content", "nội dung", "create content"], ["trend", "xu hướng", "follow a trend"]]],
+  [/celebrity|famous|idol|talk-show|fan\b|fans|film|movie|actor|singer/i, [["spotlight", "tâm điểm", "in the spotlight"], ["admire", "ngưỡng mộ", "I've always admired you."], ["reputation", "danh tiếng", "damage your reputation"], ["rumour", "tin đồn", "spread a rumour"], ["audience", "khán giả", "win over the audience"], ["fame", "sự nổi tiếng", "rise to fame"]]],
+  [/food|restaurant|cook|dinner|chef|meal|eat|pizza|coffee|travel|tourist|hotel|airport|flight|trip|city|village|country|street/i, [["local specialty", "đặc sản", "try the local specialty"], ["flavour", "hương vị", "a rich flavour"], ["crowded", "đông đúc", "a crowded market"], ["itinerary", "lịch trình", "plan an itinerary"], ["authentic", "chính gốc", "authentic street food"], ["hidden gem", "nơi ít người biết", "a hidden gem"]]],
+  [/money|millionaire|buy|shop|price|bank|rich|wealth|expens/i, [["afford", "đủ khả năng", "I can't afford it."], ["worth it", "đáng giá", "Is it really worth it?"], ["save up", "tiết kiệm", "save up for ___"], ["bargain", "món hời", "What a bargain!"], ["wealthy", "giàu có", "a wealthy family"], ["spend", "chi tiêu", "spend wisely"]]],
+  [/alien|ghost|magic|dragon|time machine|superpower|museum|mysterious|secret|portal|haunted|invisible|planet/i, [["mysterious", "bí ẩn", "a mysterious sound"], ["unbelievable", "khó tin", "It's unbelievable, but true."], ["vanish", "biến mất", "vanish without a trace"], ["ancient", "cổ xưa", "an ancient secret"], ["discover", "khám phá", "discover a hidden door"], ["bizarre", "kỳ quặc", "a bizarre coincidence"]]],
+  [/health|doctor|sport|gym|exercise|sleep|stress|medical|energy|diet/i, [["routine", "thói quen", "a daily routine"], ["exhausted", "kiệt sức", "I'm completely exhausted."], ["balance", "cân bằng", "find a balance"], ["recover", "hồi phục", "recover quickly"], ["habit", "thói quen", "a healthy habit"], ["stress", "căng thẳng", "relieve stress"]]]
+];
+const HINT_CHALLENGES = ["Thử dùng \u201Csurprisingly\u201D để giới thiệu một thông tin mà người nghe không ngờ tới.", "Thử đặt một câu hỏi tu từ để cuốn người nghe: \u201CHave you ever wondered ___?\u201D", "Thử dùng \u201Chowever\u201D để chuyển sang một ý ngược lại.", "Thử thêm một con số cụ thể, như \u201Cabout three hours\u201D hoặc \u201Ctwice a week\u201D.", "Thử dùng một câu điều kiện: \u201CIf I were you, I would ___.\u201D", "Thử miêu tả bằng một giác quan: mùi, âm thanh hoặc cảm giác chạm.", "Thử dùng \u201Cused to\u201D để kể một thói quen cũ.", "Thử chèn một thành ngữ: \u201Cout of the blue\u201D, \u201Ca piece of cake\u201D hoặc \u201Chit the nail on the head\u201D.", "Thử nói một câu thật ngắn (tối đa 5 từ) để nhấn mạnh: \u201CThat changed everything.\u201D", "Thử dùng \u201Cnot only ... but also ...\u201D.", "Thử so sánh với một thứ bất ngờ: \u201CIt's like ___.\u201D", "Thử dùng \u201Cthe best part is ___\u201D trước khi nói ý hay nhất."];
+const HINT_PIVOT = ["Actually, let me think about this differently: ___.", "Wait, that changes everything, because ___.", "Which, funnily enough, links to ___.", "Okay, new plan: ___.", "Actually, that helps, since ___."];
+const HINT_FILL = ["Don't try to sound perfect. Explain what you know, give an example, and keep going.", "Stuck? Say \u201CWhat I mean is ___\u201D and rephrase.", "Need a second? \u201CThat's an interesting point, let me think...\u201D", "Short sentences are fine. One idea, then the next.", "Add a feeling: \u201CI was ___ because ___.\u201D"];
+let hintLast = {};
+function hintKind(t){
+  const verbs = [["complain", /\b(complain|demand)/i], ["convince", /\b(convince|persuade|pitch|defend|recommend|negotiate|sell|argue)/i], ["introduce", /\bintroduce\b/i], ["ask", /\bask\b/i],
+    ["tell", /\b(tell|announce|reveal|confess|apologi[sz]e|thank|warn|share|give a)/i], ["describe", /\bdescribe\b/i], ["explain", /\b(explain|justify|discuss)/i]];
+  let best = "", at = 1e9;
+  verbs.forEach(([k, re]) => { const m = re.exec(t); if (m && m.index < at) { at = m.index; best = k; } });
+  if (best === "explain" && (/\bbe (persuasive|convincing|motivational)\b/i.test(t) || /\bwhy (they|you|we|people|everyone|everybody) (should|must|need)/i.test(t) || /\b(investor|sponsor)/i.test(t))) return "convince";
+  if (best) return best;
+  return /^(you |your |imagine|someone|a |an |the )/i.test(t) ? "react" : "general";
+}
+function hintPick(arr, key){
+  let i, n = 0; do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === hintLast[key] && ++n < 8);
+  hintLast[key] = i; return arr[i];
+}
+function hintSample(arr, k){ const a = arr.slice(), out = []; while (a.length && out.length < k) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+function renderHint(){
+  const box = $("hint"); if (!challenge) { box.hidden = true; return; }
+  const text = challenge[1], kind = hintKind(text), set = HINT[kind], meta = HINT_META[kind];
+  box.replaceChildren();
+  const add = (parent, tag, cls, t) => { const el = document.createElement(tag); if (cls) el.className = cls; if (t != null) el.textContent = t; parent.append(el); return el; };
+  const tm = /\bbe ([a-z]+)(?: and ([a-z]+))?\s*[.,]/i.exec(text), tone = tm && HINT_TONES.find(t => t[0].test(tm[1].toLowerCase()) || (tm[2] && t[0].test(tm[2].toLowerCase())));
+  const am = /^talk to (?:a |an |the |your |my )?([^.,]+?)[.,]/i.exec(text), aud = am && HINT_AUDIENCE.find(a => a[0].test(am[1]));
+  const head = add(box, "div", "hhead"); add(head, "b", "", "SPEAKING HINTS"); add(head, "span", "", "Gợi ý luyện nói");
+  const chips = add(box, "div", "hchips"); add(chips, "span", "", "Dạng đề: " + meta.name);
+  if (aud) add(chips, "span", "", "Người nghe: " + aud[1]);
+  if (tone) add(chips, "span", "", "Giọng điệu: " + tm[1].toLowerCase());
+  let n = 0;
+  const sec = (eng, vi) => { const s = add(box, "section", "hsec"); const e = add(s, "p", "heyebrow", String(++n).padStart(2, "0") + " \u00B7 " + eng); if (vi) add(s, "p", "hvi", vi); return s; };
+  const quote = (s, t) => add(s, "p", "hq", "\u201C" + t + "\u201D");
+  let s = sec("YOUR OPENING", "Bắt đầu như thế nào?"); quote(s, hintPick(set.open, "o"));
+  s = sec("BUILD YOUR STORY", "Phát triển ý tưởng. " + meta.tip);
+  const fl = add(s, "p", "hflow"); meta.flow.forEach((f, i) => { if (i) add(fl, "i", "", "\u2192"); add(fl, "span", "", f); });
+  quote(s, hintPick(set.mid, "m"));
+  s = sec("WRAP IT UP", "Kết thúc tự nhiên"); quote(s, hintPick(set.end, "e"));
+  if (tone || aud) {
+    s = sec("YOUR DELIVERY", "Thể hiện giọng điệu và cách nói với người nghe");
+    if (tone) { add(s, "p", "hvi2", tone[1]); quote(s, hintPick(tone[2], "t")); }
+    if (aud) { add(s, "p", "hvi2", "Với " + aud[1] + ": " + aud[2]); add(s, "p", "hq", "\u201C" + aud[3] + "\u201D"); }
+  }
+  const topic = HINT_TOPICS.find(t => t[0].test(text)), vocab = hintSample(topic ? topic[1] : meta.words, 4);
+  s = sec("VOCABULARY BOOST", topic ? "Từ vựng gợi ý theo chủ đề" : "Từ nối hữu ích cho dạng đề này");
+  const ul = add(s, "ul", "hvoc"); vocab.forEach(w => { const li = add(ul, "li", ""); add(li, "b", "", w[0]); li.append(": " + w[1]); if (w[2]) add(li, "em", "", " \u2014 " + w[2]); });
+  const chal = HINT_CHALLENGES.slice(); if (challenge[2] && challenge[2].length) chal.push("Thử lồng từ \u201C" + hintPick(challenge[2], "kw") + "\u201D vào ý chính của bạn bằng một câu thật tự nhiên.");
+  s = sec("CHALLENGE YOURSELF", "Thử thách nhỏ"); add(s, "p", "hvi2", hintPick(chal, "c"));
+  if (special === "twist" || special === "dtwist") { s = sec("WHEN THINGS GO WRONG", "Khi gặp tình huống bất ngờ"); quote(s, hintPick(HINT_PIVOT, "pv")); }
+  s = sec("STUCK?", "Bí ý tưởng?"); add(s, "p", "hq", hintPick(HINT_FILL, "fl"));
+  const more = add(box, "button", "hmore", "\u{1F504} Gợi ý khác"); more.type = "button"; more.onclick = renderHint;
+  box.hidden = false;
+}
+$("hintBtn").onclick = () => { if ($("hint").hidden) renderHint(); else $("hint").hidden = true; $("hintBtn").setAttribute("aria-expanded", String(!$("hint").hidden)); };
 function setMachinePrompt(){
   const q = $("question"), need = $("need"), tw = $("twist");
   q.classList.remove("hit");
   q.lang = challenge ? "en" : "vi";
   q.textContent = challenge ? challenge[1] : "Kéo cần để nhận thử thách đầu tiên nhé!";
   need.replaceChildren();
+  $("hintBtn").hidden = !challenge; $("hint").hidden = true; $("hintBtn").setAttribute("aria-expanded", "false"); hintLast = {};
   tw.hidden = !(challenge && (special === "twist" || special === "dtwist"));
   $("twist2").hidden = !(challenge && special === "dtwist");
   setTwistWaiting();
