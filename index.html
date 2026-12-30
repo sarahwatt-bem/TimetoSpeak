@@ -435,7 +435,15 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
 .sc-chip{padding:1px 10px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:.82rem}
 .sc-chip.ok{background:var(--yellow);border-color:var(--yellow);color:#4a2b17}
 .sc-chip.skip{opacity:.6}
-.sc-tip{margin:14px 0 4px;padding:10px 12px;border-radius:12px;background:var(--dot);color:var(--ink)}
+.sc-sec{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--dot)}
+.sc-sec.good{background:#fff0b8;color:#4a2b17}
+.sc-sec.chal{border:2px dashed var(--orange);background:transparent}
+.sc-sec .sc-eyebrow{margin-bottom:4px}
+.sc-line{margin:0 0 4px;line-height:1.45;overflow-wrap:anywhere}
+.sc-line:last-child{margin:0}
+.sc-det{margin-top:12px}
+.sc-det summary{cursor:pointer;font:800 .9rem var(--body);color:var(--brown);margin-bottom:10px}
+.sc-det .sc-foot{margin-top:12px}
 .sc-foot{margin:0 0 12px;color:var(--soft);font-size:.78rem}
 .sc-acts{display:flex;gap:10px;flex-wrap:wrap}
 .sc-acts button{font:800 .95rem var(--body);padding:9px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--orange);background:var(--orange);color:#fff}
@@ -2092,86 +2100,119 @@ function renderLives(hitIdx){
   }
   box.setAttribute("aria-label", "Còn " + lives + " trên " + LIVES_MAX + " lần nhắc nhở");
 }
-/* Speak Machine scorecard: scores how completely the speech was finished (never pronunciation or grammar) */
+/* Speak Machine scorecard v2: "Progress, not perfection". Scores how far the challenge was completed (never pronunciation or grammar), and gives encouraging feedback */
 var scoreDone = false;
 function wordCount(){ const t = $("transcript").value.trim(); return t ? t.split(/\s+/).length : 0; }
-const SC_OPEN = /\b(well|honestly|first(ly)?|to begin|let me|okay|picture this|you know|hear me out|i think|i believe|actually|let's|imagine|the (first|main)|it (all )?started|to be honest|i'd say|i would say|so,? (basically|here)|have you ever|there (was|is))\b/i;
-const SC_MID = /\b(because|for (example|instance)|such as|another|also|however|but|then|after that|besides|on top of|in addition|the reason|which means|so that|what (i|we) mean|at first|suddenly|since)\b/i;
-const SC_END = /\b(in the end|overall|to sum up|in conclusion|all in all|that's why|ultimately|finally|looking back|long story short|thank you|thanks for|that's (all|it|about it)|to conclude|the lesson|hopefully|so,? (yeah|if you ask|i (think|believe|would|hope))|what do you say|i hope you)\b/i;
+const SC_STOP = new Set("a an the and or but to of in on at for with about your you my me i we they it is are was be been this that these those talk tell explain describe convince give ask why how what who when where which should would could can will do does did have has had not be as if so than then them their there from into over after before because while they're it's don't".split(" "));
+const SC_FIRST = /\b(i|i'm|i've|i'd|my|we|our|let me|to be honest|honestly|well|actually|first|picture|imagine|you know|one thing|the (first|main|best|biggest|most)|there (is|was|are)|it (is|was)|hear me out)\b/i;
+const SC_REASON = /\b(because|since|so that|that's why|that is why|the reason|due to|as a result|which is why|therefore|so i|so we|which means)\b/i;
+const SC_EXAMPLE = /\b(for example|for instance|such as|like when|when i|once|one time|last (week|year|month|summer)|yesterday|i remember|i used to|i (have )?(had|went|saw|met|tried|felt)|then|after that|at first|in my (case|experience)|my (friend|mom|dad|family|boss|teacher))\b/i;
+const SC_MORE = /\b(also|another|moreover|besides|in addition|plus|what's more|on top of|but|however|although|while|even though|on the other hand|not only|too)\b/i;
+const SC_CLOSE = /\b(in the end|overall|to sum up|in conclusion|all in all|that's why|that is why|ultimately|finally|looking back|long story short|thank you|thanks|that's (all|it|about it|what)|to conclude|the lesson|hopefully|anyway|i (think|believe|hope|would|will|feel|guess|know)|honestly|definitely|worth|should|so,? (yeah|if|that)|what do you say|i hope you|that was|it was (a|an|so|really))\b/i;
+const SC_FLOW = [1, .88, .75, .6, .45, .4];
 function computeScore(){
   const text = $("transcript").value.trim(), words = text ? text.split(/\s+/) : [], nW = words.length;
   const lim = limit() || 60, secs = Math.min(seconds, lim);
-  const targetSec = Math.max(10, Math.round(lim * .7)), targetW = Math.round(targetSec * 1.5);
-  const timePts = 20 * Math.min(1, secs / targetSec), wordPts = 20 * Math.min(1, nW / targetW);
+  /* time & length: full credit from 75% of the time; length is judged against the time actually spoken, so a short speech is not punished twice */
+  const timeF = Math.min(1, secs / Math.max(10, lim * .75)), lenF = Math.min(1, nW / Math.max(8, secs * 1.2));
   const {used, total} = markWords();
   const items = [...document.querySelectorAll("#need .w")].map(el => ({w: el.dataset.w, ok: el.classList.contains("ok"), skip: el.classList.contains("skip")}));
-  const kwPts = total ? 30 * used / total : 30;
   const twistMode = special === "twist" || special === "dtwist";
-  const flowMax = twistMode ? 12 : 20, flowPts = outLives ? 0 : Math.max(0, flowMax - silGaps * flowMax / 4);
-  let twistPts = 0, twistNote = "";
+  const flowMax = twistMode ? 17 : 25, flowF = outLives ? .2 : (SC_FLOW[silGaps] != null ? SC_FLOW[silGaps] : .22);
+  let twistF = 0, twistNote = "";
   if (twistMode) {
-    const keys = special === "dtwist" ? [1, 2] : [1], part = 8 / keys.length, seen = keys.filter(k => twistMarks[k] != null).length;
-    keys.forEach((k, i) => {
-      if (twistMarks[k] == null) return;
-      const next = twistMarks[keys[i + 1]] != null ? twistMarks[keys[i + 1]] : nW;
-      twistPts += part * Math.min(1, Math.max(0, next - twistMarks[k]) / 12);
-    });
+    const keys = special === "dtwist" ? [1, 2] : [1], seen = keys.filter(k => twistMarks[k] != null).length;
+    keys.forEach((k, i) => { if (twistMarks[k] == null) return; const next = twistMarks[keys[i + 1]] != null ? twistMarks[keys[i + 1]] : nW; twistF += Math.min(1, Math.max(0, next - twistMarks[k]) / 12) / keys.length; });
     twistNote = seen ? "Bạn nói tiếp sau " + seen + "/" + keys.length + " tình huống bất ngờ" : "Bạn dừng trước khi tình huống bất ngờ xuất hiện";
   }
-  const edge = Math.max(15, Math.ceil(nW * .3)), head = words.slice(0, edge).join(" "), tail = words.slice(-edge).join(" ");
-  const sOpen = SC_OPEN.test(head), sMid = SC_MID.test(text), sEnd = SC_END.test(tail);
-  const structPts = (sOpen ? 3 : 0) + (sMid ? 4 : 0) + (sEnd ? 3 : 0);
+  /* structure: judged by what each part does, not by fixed phrases */
+  const edge = Math.max(12, Math.ceil(nW * .3)), head = words.slice(0, edge).join(" "), tail = words.slice(-edge).join(" ");
+  const key = (challenge ? challenge[1] : "").toLowerCase().match(/[a-z']{4,}/g) || [], keySet = new Set(key.filter(w => !SC_STOP.has(w)));
+  const overlap = head.toLowerCase().match(/[a-z']{4,}/g) || [];
+  const direct = SC_FIRST.test(head) || overlap.some(w => keySet.has(w));
+  const openF = nW >= 5 ? (direct ? 1 : .67) : nW >= 2 ? .33 : 0;
+  const sig = [SC_REASON.test(text), SC_EXAMPLE.test(text), SC_MORE.test(text), nW >= 35, (text.match(/[.!?]/g) || []).length >= 3].filter(Boolean).length;
+  let devF = Math.min(1, sig / 3); if (nW >= 20) devF = Math.max(devF, .4);
+  const lastSentence = (text.split(/[.!?]+/).map(x => x.trim()).filter(Boolean).pop() || "").split(/\s+/).filter(Boolean).length;
+  let closeF = SC_CLOSE.test(tail) ? 1 : lastSentence >= 5 ? .67 : nW >= 15 ? .4 : nW >= 5 ? .2 : 0;
+  let structF = (openF * 6 + devF * 8 + closeF * 6) / 20; if (nW >= 20) structF = Math.max(structF, .3);
+  const lvl = f => f >= .9 ? "\u2713" : f >= .3 ? "~" : "\u2013";
   const rows = [
-    {key: "time", eng: "TIME & LENGTH", vi: "Thời lượng và độ dài", pts: timePts + wordPts, max: 40, note: secs + "s / " + targetSec + "s · " + nW + " / " + targetW + " từ"},
-    {key: "kw", eng: "MUST-USE WORDS", vi: "Từ bắt buộc", pts: kwPts, max: 30, note: total ? used + "/" + total + " từ" : "Đề này không có từ bắt buộc"},
-    {key: "flow", eng: "FLOW", vi: "Nói liền mạch", pts: flowPts, max: flowMax, note: silGaps ? "Im quá 3 giây: " + silGaps + " lần" : "Không bị đứng hình lần nào"}
+    {key: "time", eng: "TIME & LENGTH", vi: "Thời lượng và độ dài", f: (timeF * 18 + lenF * 12) / 30, max: 30, note: secs + " giây · " + nW + " từ"},
+    {key: "kw", eng: "MUST-USE WORDS", vi: "Từ bắt buộc", f: total ? used / total : null, max: 25, note: total ? used + "/" + total + " từ" : "Không có từ bắt buộc trong đề này"},
+    {key: "flow", eng: "FLOW", vi: "Nói liền mạch", f: flowF, max: flowMax, note: silGaps ? "Dừng quá 3 giây: " + silGaps + " lần (dừng để nghĩ cũng bình thường)" : "Không bị đứng hình lần nào"}
   ];
-  if (twistMode) rows.push({key: "twist", eng: "TWIST", vi: "Xử lý bất ngờ", pts: twistPts, max: 8, note: twistNote});
-  rows.push({key: "struct", eng: "STRUCTURE", vi: "Mở, thân, kết", pts: structPts, max: 10, note: (sOpen ? "\u2713" : "\u2717") + " Mở đầu  " + (sMid ? "\u2713" : "\u2717") + " Triển khai  " + (sEnd ? "\u2713" : "\u2717") + " Kết lại"});
-  const sum = Math.round(rows.reduce((a, r) => a + r.pts, 0));
-  const weakest = rows.slice().sort((a, b) => a.pts / a.max - b.pts / b.max)[0];
-  const miss = items.filter(i => !i.ok && !i.skip).map(i => i.w);
-  const TIPS = {
-    time: "Lần sau thử thêm một ví dụ cụ thể để bài nói dài hơn một chút.",
-    kw: miss.length ? "Lần sau thử lồng nốt các từ còn thiếu vào ý chính: " + miss.join(", ") + "." : "Lần sau thử dùng từ bắt buộc ngay ở phần mở đầu cho khỏi quên.",
-    flow: "Khi bí, thử câu nối như \u201CWhat I mean is\u2026\u201D thay vì im lặng.",
-    twist: "Khi tình huống bất ngờ xuất hiện, thử nối bằng \u201CActually,\u2026\u201D rồi nói tiếp ít nhất vài câu.",
-    struct: "Thử mở bằng \u201CWell,\u2026\u201D, thêm \u201CFor example,\u2026\u201D và kết bằng \u201CSo, in the end,\u2026\u201D."
-  };
-  const allGood = rows.every(r => r.pts / r.max >= .7);
-  return {sum, rows, items, tip: allGood ? "Tuyệt vời! Thử một chế độ khó hơn như No Rewind hoặc Double Twist nhé." : TIPS[weakest.key]};
+  if (twistMode) rows.push({key: "twist", eng: "TWIST", vi: "Xử lý bất ngờ", f: twistF, max: 8, note: twistNote});
+  rows.push({key: "struct", eng: "STRUCTURE", vi: "Mở đầu, triển khai, kết thúc", f: structF, max: 20, note: lvl(openF) + " Mở đầu   " + lvl(devF) + " Triển khai   " + lvl(closeF) + " Kết thúc"});
+  const active = rows.filter(r => r.f != null), got = active.reduce((a, r) => a + r.f * r.max, 0), maxSum = active.reduce((a, r) => a + r.max, 0);
+  const sum = nW ? Math.min(100, Math.max(1, Math.round(got / maxSum * 100))) : 0;
+  return {sum, rows, items, secs, nW, used, total, parts: {open: openF, dev: devF, close: closeF}};
+}
+function scoreFeedback(r){
+  const good = [], grow = [], by = k => r.rows.find(x => x.key === k);
+  const t = by("time"), kw = by("kw"), fl = by("flow"), st = by("struct"), tw = by("twist");
+  const miss = r.items.filter(i => !i.ok && !i.skip).map(i => i.w);
+  if (t.f >= .75) good.push("Bạn đã nói " + r.secs + " giây, gần hết thời lượng của thử thách.");
+  if (kw.f == null) good.push("Không có từ bắt buộc trong thử thách này, bạn không cần lo phần đó!");
+  else if (kw.f >= 1) good.push("Bạn đã dùng đủ " + r.total + " từ bắt buộc.");
+  else if (kw.f > 0) good.push("Bạn đã dùng " + r.used + "/" + r.total + " từ bắt buộc.");
+  if (fl.f >= .75) good.push("Bạn nói khá liền mạch, ít bị đứng hình.");
+  if (st.f >= .6) good.push("Bài nói có phần mở, phần giải thích và phần kết khá rõ.");
+  if (tw && tw.f >= .7) good.push("Bạn nói tiếp rất tốt sau tình huống bất ngờ.");
+  if (!good.length) good.push("Bạn đã dám mở miệng nói" + (r.secs ? " " + r.secs + " giây" : "") + ". Đó là bước quan trọng nhất!");
+  const weak = r.rows.filter(x => x.f != null && x.f < .75).sort((a, b) => a.f - b.f);
+  let challenge = "";
+  weak.slice(0, 2).forEach((x, i) => {
+    let g = "", c = "";
+    if (x.key === "time") { g = "Bài nói hơi ngắn. Thử thêm một lý do hoặc một trải nghiệm liên quan để nói lâu hơn."; c = "Thử nói thêm một câu giải thích sau mỗi ý chính. Không cần hoàn hảo, chỉ cần nói thêm một chút!"; }
+    else if (x.key === "kw") { g = miss.length ? "Còn thiếu từ: " + miss.join(", ") + ". Thử nghĩ trước một câu có từ đó rồi mới bắt đầu nói." : "Thử đặt các từ bắt buộc vào ý chính của bạn."; c = "Thử dùng từ bắt buộc đầu tiên ngay trong câu đầu tiên của bạn."; }
+    else if (x.key === "flow") { g = "Bạn có vài khoảng dừng khi nói. Thử chuẩn bị sẵn 2\u20133 ý nhỏ trước khi bắt đầu nhé."; c = "Khi bí, thử nói \u201CWhat I mean is\u2026\u201D thay vì im lặng."; }
+    else if (x.key === "twist") { g = "Khi tình huống bất ngờ xuất hiện, thử nối bằng \u201CActually,\u2026\u201D rồi nói thêm vài câu."; c = "Thử bắt đầu câu sau khi có bất ngờ bằng \u201CActually,\u2026\u201D."; }
+    else {
+      const p = r.parts, low = Object.keys(p).sort((a, b) => p[a] - p[b])[0];
+      g = low === "open" ? "Thử trả lời thẳng câu hỏi ngay ở câu đầu tiên." : low === "close" ? "Thử kết bằng một câu tổng kết hoặc cảm nhận cuối cùng." : "Thử giải thích thêm lý do hoặc kể một ví dụ để bài nói có phần triển khai.";
+      c = low === "open" ? "Thử mở bài bằng một câu trả lời trực tiếp, ví dụ \u201CI think\u2026\u201D." : low === "close" ? "Thử khép lại bằng một câu như \u201CSo that's how I see it.\u201D." : "Thử thêm một ví dụ: \u201CFor example,\u2026\u201D hoặc kể một lần bạn đã gặp chuyện đó.";
+    }
+    grow.push(g); if (!i) challenge = c;
+  });
+  if (!grow.length) { grow.push("Bạn đã làm rất tốt! Thử một chế độ khó hơn như No Rewind hoặc Double Twist nhé."); challenge = HINT_CHALLENGES[Math.floor(Math.random() * HINT_CHALLENGES.length)]; }
+  return {good: good.slice(0, 3), grow, challenge};
 }
 function showScore(){
   if (!challenge) return;
-  const r = computeScore(), box = $("scBody");
-  const stars = r.sum >= 85 ? 3 : r.sum >= 65 ? 2 : r.sum >= 40 ? 1 : 0;
-  const titles = ["Khởi động tốt!", "Khá lắm!", "Giỏi quá!", "Siêu sao!"];
+  const r = computeScore(), fb = scoreFeedback(r), box = $("scBody");
+  const stars = r.sum >= 85 ? 3 : r.sum >= 60 ? 2 : r.nW ? 1 : 0;
+  const titles = r.sum >= 85 ? "Superstar!" : r.sum >= 70 ? "Great job!" : r.sum >= 45 ? "Keep going!" : "Good start!";
   let best = 0; try { best = +localStorage.getItem("tts-best-machine") || 0; } catch {}
   const isBest = r.sum > best;
   if (isBest) { try { localStorage.setItem("tts-best-machine", String(r.sum)); } catch {} }
   box.replaceChildren();
   const add = (parent, tag, cls, t) => { const el = document.createElement(tag); if (cls) el.className = cls; if (t != null) el.textContent = t; parent.append(el); return el; };
   const head = add(box, "div", "sc-head");
-  add(head, "p", "sc-eyebrow", "SPEAKING REPORT");
-  const h = add(head, "h2", "", "Bảng điểm hoàn thành"); h.id = "scTitle";
+  add(head, "p", "sc-eyebrow", "YOUR SPEAKING SUMMARY");
+  const h = add(head, "h2", "", titles); h.id = "scTitle";
   const hero = add(box, "div", "sc-hero");
   const ring = add(hero, "div", "sc-ring"); ring.style.setProperty("--p", r.sum + "%"); add(ring, "b", "", String(r.sum)); add(ring, "span", "", "/100");
   const side = add(hero, "div", "sc-side");
   add(side, "p", "sc-stars", "\u2605".repeat(stars) + "\u2606".repeat(3 - stars)).setAttribute("aria-label", stars + " trên 3 sao");
-  add(side, "p", "sc-title", titles[stars]);
+  add(side, "p", "sc-title", "Progress, not perfection");
   add(side, "p", "sc-best", isBest ? "\u{1F389} Điểm cao nhất mới của bạn!" : "Điểm cao nhất: " + best);
-  const list = add(box, "div", "sc-rows");
+  const sec = (eng, cls) => { const s = add(box, "section", "sc-sec " + (cls || "")); add(s, "p", "sc-eyebrow", eng); return s; };
+  let s = sec("WHAT WENT WELL", "good"); fb.good.forEach(t => add(s, "p", "sc-line", t));
+  s = sec("ROOM TO GROW", "grow"); fb.grow.forEach(t => add(s, "p", "sc-line", t));
+  s = sec("ONE SMALL CHALLENGE FOR NEXT TIME", "chal"); add(s, "p", "sc-line", fb.challenge);
+  const det = add(box, "details", "sc-det"); add(det, "summary", "", "Xem chi tiết điểm");
+  const list = add(det, "div", "sc-rows");
   r.rows.forEach(row => {
     const d = add(list, "div", "sc-row"), top = add(d, "div", "sc-rtop");
     const l = add(top, "p", "sc-rl"); add(l, "b", "", row.eng); add(l, "span", "", row.vi);
-    add(top, "p", "sc-pts", Math.round(row.pts) + "/" + row.max);
-    const bar = add(d, "div", "sc-bar"); add(bar, "i", "").style.width = Math.round(row.pts / row.max * 100) + "%";
+    add(top, "p", "sc-pts", row.f == null ? "N/A" : Math.round(row.f * row.max) + "/" + row.max);
+    if (row.f != null) { const bar = add(d, "div", "sc-bar"); add(bar, "i", "").style.width = Math.round(row.f * 100) + "%"; }
     const note = add(d, "p", "sc-note");
-    if (row.key === "kw" && r.items.length) { r.items.forEach(it => add(note, "span", "sc-chip" + (it.ok ? " ok" : it.skip ? " skip" : ""), (it.ok ? "\u2713 " : it.skip ? "\u21B7 " : "\u2717 ") + it.w)); }
+    if (row.key === "kw" && r.items.length) { r.items.forEach(it => add(note, "span", "sc-chip" + (it.ok ? " ok" : it.skip ? " skip" : ""), (it.ok ? "\u2713 " : it.skip ? "\u21B7 " : "\u25CB ") + it.w)); }
     else note.textContent = row.note;
   });
-  const tip = add(box, "p", "sc-tip"); add(tip, "b", "", "Lần sau thử: "); tip.append(r.tip.replace(/^Lần sau thử /, ""));
-  add(box, "p", "sc-foot", "Điểm chỉ đo độ hoàn thành của bài nói, không chấm phát âm hay ngữ pháp.");
+  add(det, "p", "sc-foot", "Điểm chỉ đo mức độ hoàn thành thử thách, không chấm phát âm hay ngữ pháp, và không nói lên trình độ tiếng Anh của bạn.");
   const acts = add(box, "div", "sc-acts");
   const again = add(acts, "button", "", "\u{1F3B0} Nhiệm vụ mới"); again.type = "button"; again.onclick = () => { closeScore(); $("lever").click(); };
   const close = add(acts, "button", "ghost", "Đóng"); close.type = "button"; close.onclick = closeScore;
@@ -2491,7 +2532,7 @@ function renderTime(){
 function challengeTick(){
   const lim = limit();
   if (!lim) return;
-  if (on && !dictPaused) { if (Date.now() - lastVoice >= 3000) { if (!gapOpen) { gapOpen = true; silGaps++; } } else gapOpen = false; }
+  if (on && !dictPaused) { if (Date.now() - lastVoice >= 3000) { if (!gapOpen) { gapOpen = true; if (seconds >= 6) silGaps++; } } else gapOpen = false; }
   if (special === "norewind" && on && !dictPaused && Date.now() - lastVoice >= 3000) {
     lives--; lastVoice = Date.now(); renderLives(lives);
     sfx.warn(); mood("oops"); setTimeout(() => { if (on) mood(""); }, 1200);
