@@ -17,7 +17,7 @@
 <title>Time to Speak!</title>
 <meta name="claude:search" content="English speaking practice app with IELTS Speaking Part 1 style questions. Answer a random question, record an answer and see the words recognized as text. Cute yellow, orange, red and brown design with a chubby corgi balancing a plate of oranges. Also has a Speak Machine challenge page and a SpeakBooth page with a vintage photo booth and a pixel Start button. It also has a SpeakBooth photo booth page and an About Us page.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@500;700&family=Special+Elite&family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@500;700&family=Special+Elite&family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&family=Barlow+Condensed:wght@500;600&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Archivo:wght@700;800&display=swap">
 <style>
 /* Layout: one column; the corgi asks the question in a speech bubble, mic below, then what was heard */
 :root{--bg:#fff3d1;--dot:#ffe4a0;--card:#fffdf6;--ink:#4a2b17;--soft:#8a6247;--line:#f3d9a4;--yellow:#ffc93c;--orange:#f5851f;--red:#d83a2e;--red-d:#a8261d;--brown:#7a4424;--on:#fffaf0;
@@ -449,6 +449,41 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
 .sc-acts button{font:800 .95rem var(--body);padding:9px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--orange);background:var(--orange);color:#fff}
 .sc-acts button.ghost{background:transparent;color:var(--brown)}
 .scorebtn{margin-left:8px}
+#accentOpt .srico{height:34px;width:auto;flex:none;filter:drop-shadow(0 1px 0 rgba(74,43,23,.25))}
+#srLang{font:800 .9rem var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 30px 6px 14px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f5851f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#srLang:hover,#srLang:focus-visible{border-color:var(--orange);outline:none}
+#accentOpt{flex-wrap:wrap}
+#accentOpt small{font-weight:600;color:var(--soft);flex-basis:100%}
+.sildlg{position:fixed;inset:0;z-index:62;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));background:#d9182a;overflow:auto;-webkit-overflow-scrolling:touch}
+.sildlg[hidden]{display:none}
+.rcpt{position:relative;margin:auto 0 0;width:min(100%,390px);flex:none;background:#f4eadd;color:#141110;padding:22px 22px 18px;font:400 .84rem/1.45 "Courier Prime","Courier New",monospace;box-shadow:0 14px 30px rgba(60,0,0,.35);overflow:hidden;animation:rcIn .7s cubic-bezier(.2,.8,.25,1) both}
+.rcpt:before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(60,40,20,.13) .7px,transparent .9px) 0 0/4px 4px;pointer-events:none}
+.rcpt:after{content:"";position:absolute;left:0;bottom:0;width:70%;height:120px;background:radial-gradient(rgba(70,70,70,.55) 1.2px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(35deg,#000 10%,transparent 62%);mask-image:linear-gradient(35deg,#000 10%,transparent 62%);pointer-events:none;opacity:.7}
+.rcpt>*{position:relative;z-index:1}
+.rc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rc-top b{font:800 .95rem "Archivo",sans-serif;letter-spacing:.04em;color:#d9182a;text-transform:uppercase}
+.rc-top span{font:700 1.15rem "Courier Prime",monospace}
+.rc-brand{margin:16px 0 4px;text-align:center;font:400 2.5rem/1 "Yellowtail","Brush Script MT",cursive;color:#d9182a;transform:rotate(-3deg)}
+.rc-tag{text-align:center;font-size:.78rem;margin:0 0 12px}
+.rc-hr{border:0;border-top:2px dashed #141110;margin:8px 0}
+.rc-mid{text-align:center;font-weight:700;font-size:.85rem;margin:0;padding:2px 0}
+.rc-items{margin:16px 0 20px;display:flex;flex-direction:column;gap:10px}
+.rc-it{display:flex;align-items:baseline;gap:4px}
+.rc-it i{flex:1;border-bottom:2px dotted #141110;transform:translateY(-3px);min-width:12px}
+.rc-total{display:flex;justify-content:space-between;align-items:baseline;font:700 1.15rem "Courier Prime",monospace;margin:8px 0 6px}
+.rc-pay{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.8rem;margin:0 0 14px}
+.rc-bar{display:block;width:78%;height:54px;margin:0 auto 6px}
+.rc-thx{text-align:center;font:400 2.2rem/1 "Yellowtail","Brush Script MT",cursive;color:#d9182a;margin:4px 0 2px;transform:rotate(-2deg)}
+.rc-nothing{text-align:center;margin:0 0 18px;font-size:.84rem}
+.rc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:.72rem;margin-top:22px}
+.rc-foot b{display:block;font-size:.76rem}
+.rc-foot em{font-style:normal;font-weight:700;white-space:nowrap}
+.sil-act{display:flex;gap:10px;margin:0 0 auto;flex-wrap:wrap;justify-content:center}
+.sil-act button{background:#fff3e8;color:#a8101e;border-color:#fff3e8;font-size:.95rem;padding:9px 20px}
+.sil-act button:hover{border-color:#141110}
+@keyframes rcIn{from{transform:translateY(-40px) scale(.97);opacity:0;clip-path:inset(0 0 100% 0)}to{transform:none;opacity:1;clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.rcpt{animation:none}}
+
 /* gift box: tap it to open the scorecard */
 .boxdlg{position:fixed;inset:0;z-index:61;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(20,6,14,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .boxdlg[hidden]{display:none}
@@ -840,7 +875,7 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
       <span id="count" class="topic"></span>
     </div>
     <label id="audioOpt" hidden><input type="checkbox" id="keepAudio" checked> Lưu âm thanh để nghe lại (tắt nếu điện thoại không hiện chữ)</label>
-    <label id="accentOpt" hidden>Giọng máy nghe: <select id="srLang"><option value="en-US">Anh &ndash; Mỹ</option><option value="en-GB">Anh &ndash; Anh</option><option value="en-AU">Anh &ndash; Úc</option><option value="en-SG">Anh &ndash; Singapore</option><option value="en-IN">Anh &ndash; Ấn Độ</option></select> <small>(thử giọng khác nếu máy nghe chưa đúng)</small></label>
+    <label id="accentOpt" hidden><img class="srico" src="data:image/webp;base64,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" alt="Giọng máy nghe" title="Giọng máy nghe"> <select id="srLang" aria-label="Giọng máy nghe"><option value="en-US">Anh &ndash; Mỹ</option><option value="en-GB">Anh &ndash; Anh</option><option value="en-AU">Anh &ndash; Úc</option><option value="en-SG">Anh &ndash; Singapore</option><option value="en-IN">Anh &ndash; Ấn Độ</option></select> <small>(thử giọng khác nếu máy nghe chưa đúng)</small></label>
   </section>
 
   <details class="card">
@@ -848,6 +883,31 @@ box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 
     <ol id="history"></ol>
   </details>
 </main>
+<div class="sildlg" id="silDlg" role="dialog" aria-modal="true" aria-label="Biên lai im lặng" hidden>
+  <article class="rcpt" id="silRcpt">
+    <div class="rc-top"><b>Silence Receipt</b><span>No. 000001</span></div>
+    <div class="rc-brand">Time to Speak!</div>
+    <p class="rc-tag">/ Your voice was expected. Your silence was delivered. /</p>
+    <hr class="rc-hr">
+    <p class="rc-mid">SESSION: TIME'S UP!</p>
+    <p class="rc-mid" id="silDate">DATE:</p>
+    <hr class="rc-hr">
+    <div class="rc-items">
+      <div class="rc-it"><span>Words Spoken</span><i></i><span>0</span></div>
+      <div class="rc-it"><span>Ideas Shared</span><i></i><span>0</span></div>
+      <div class="rc-it"><span>Awkward Silences</span><i></i><span>&infin;</span></div>
+      <div class="rc-it"><span>Opportunities Missed</span><i></i><span>1</span></div>
+    </div>
+    <hr class="rc-hr">
+    <div class="rc-total"><span>TOTAL:</span><span>0 WORDS</span></div>
+    <div class="rc-pay"><span>PAYMENT METHOD:</span><span>100% SILENCE</span></div>
+    <svg class="rc-bar" viewBox="0 0 231 64" preserveAspectRatio="none" aria-hidden="true" fill="#111"><rect x="0" y="0" width="2" height="64"/><rect x="4" y="0" width="2" height="64"/><rect x="7" y="0" width="1" height="64"/><rect x="12" y="0" width="1" height="64"/><rect x="15" y="0" width="3" height="64"/><rect x="19" y="0" width="3" height="64"/><rect x="24" y="0" width="1" height="64"/><rect x="26" y="0" width="2" height="64"/><rect x="31" y="0" width="1" height="64"/><rect x="34" y="0" width="1" height="64"/><rect x="39" y="0" width="2" height="64"/><rect x="42" y="0" width="3" height="64"/><rect x="46" y="0" width="1" height="64"/><rect x="51" y="0" width="1" height="64"/><rect x="56" y="0" width="3" height="64"/><rect x="62" y="0" width="1" height="64"/><rect x="65" y="0" width="1" height="64"/><rect x="70" y="0" width="1" height="64"/><rect x="73" y="0" width="2" height="64"/><rect x="77" y="0" width="3" height="64"/><rect x="81" y="0" width="3" height="64"/><rect x="86" y="0" width="3" height="64"/><rect x="91" y="0" width="1" height="64"/><rect x="96" y="0" width="3" height="64"/><rect x="101" y="0" width="2" height="64"/><rect x="104" y="0" width="3" height="64"/><rect x="108" y="0" width="3" height="64"/><rect x="112" y="0" width="3" height="64"/><rect x="117" y="0" width="2" height="64"/><rect x="123" y="0" width="2" height="64"/><rect x="127" y="0" width="2" height="64"/><rect x="133" y="0" width="2" height="64"/><rect x="137" y="0" width="2" height="64"/><rect x="141" y="0" width="1" height="64"/><rect x="144" y="0" width="1" height="64"/><rect x="149" y="0" width="2" height="64"/><rect x="155" y="0" width="2" height="64"/><rect x="159" y="0" width="4" height="64"/><rect x="166" y="0" width="2" height="64"/><rect x="172" y="0" width="1" height="64"/><rect x="174" y="0" width="3" height="64"/><rect x="180" y="0" width="1" height="64"/><rect x="183" y="0" width="1" height="64"/><rect x="187" y="0" width="2" height="64"/><rect x="190" y="0" width="4" height="64"/><rect x="195" y="0" width="3" height="64"/><rect x="202" y="0" width="2" height="64"/><rect x="206" y="0" width="4" height="64"/><rect x="212" y="0" width="3" height="64"/><rect x="218" y="0" width="3" height="64"/><rect x="224" y="0" width="1" height="64"/><rect x="226" y="0" width="2" height="64"/></svg>
+    <div class="rc-thx">Thank You!</div>
+    <p class="rc-nothing">...for absolutely nothing. &#129323;</p>
+    <div class="rc-foot"><div><b>BETTER LUCK NEXT TIME!</b>Don't let the microphone get lonely.</div><em>TIME TO SPEAK!</em></div>
+  </article>
+  <div class="sil-act"><button type="button" id="silAgain">Nói lại</button><button type="button" id="silX">Đóng</button></div>
+</div>
 <div class="boxdlg" id="boxDlg" role="dialog" aria-modal="true" aria-label="Hộp bảng điểm" hidden>
   <button type="button" class="boxbtn" id="boxBtn" aria-label="Mở hộp để xem bảng điểm"><img id="boxImg" alt=""></button>
   <p class="boxhint" id="boxHint">Chạm vào hộp để xem bảng điểm</p>
@@ -1055,7 +1115,7 @@ function reset(){
   $("player").hidden = true; $("player").removeAttribute("src"); $("download").hidden = true;
   seconds = 0; timeUp = false; renderTime(); resetTwist(); markWords();
   lives = LIVES_MAX; outLives = false; lastVoice = Date.now(); renderLives();
-  silGaps = 0; gapOpen = false; twistMarks = {}; scoreDone = false; $("scoreBtn").hidden = true; hideBox();
+  silGaps = 0; gapOpen = false; twistMarks = {}; scoreDone = false; $("scoreBtn").hidden = true; hideBox(); hideSilence();
 }
 async function interrupt(){
   if (prep) prep.cancel();
@@ -2482,7 +2542,7 @@ function setMachinePrompt(){
   q.lang = challenge ? "en" : "vi";
   q.textContent = challenge ? challenge[1] : "Kéo cần để nhận thử thách đầu tiên nhé!";
   need.replaceChildren();
-  $("scoreBtn").hidden = true; scoreDone = false; hideBox();
+  $("scoreBtn").hidden = true; scoreDone = false; hideBox(); hideSilence();
   $("hintBtn").hidden = !challenge; $("hint").hidden = true; $("hintBtn").setAttribute("aria-expanded", "false"); hintLast = {}; hintN = 0;
   tw.hidden = !(challenge && (special === "twist" || special === "dtwist"));
   $("twist2").hidden = !(challenge && special === "dtwist");
@@ -2843,22 +2903,36 @@ async function stop(){
   recog = null; recorder = null;
   finishAnswer(!!(r && !r.dead));
 }
+var boxTimer = 0;
+function showSilence(){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  $("silDate").textContent = "DATE: " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + d.getFullYear() + " " + p(d.getHours()) + "." + p(d.getMinutes());
+  $("silDlg").hidden = false; document.body.style.overflow = "hidden"; $("silDlg").scrollTop = 0; $("silAgain").focus();
+}
+function hideSilence(){ if ($("silDlg").hidden) return; $("silDlg").hidden = true; if ($("scoreDlg").hidden && $("boxDlg").hidden) document.body.style.overflow = ""; }
+$("silX").addEventListener("click", hideSilence);
+$("silAgain").addEventListener("click", () => { hideSilence(); if (!on && !busy) $("rec").click(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("silDlg").hidden) hideSilence(); });
+
 function finishAnswer(recognising){
   const text = $("transcript").value.trim();
   if (!(recognising ? text : text || (blob && seconds >= 3))) {
     mood("oops");
     if (recognising) status("Chưa nghe được chữ nào, bạn thử nói to hơn nhé");
+    if (recognising && page === "machine" && challenge && seconds >= 3) setTimeout(() => { if (page === "machine" && !on) showSilence(); }, 500);
     return;
   }
-  const first = !days[dayKey(new Date())];
-  days[dayKey(new Date())] = (days[dayKey(new Date())] || 0) + 1;
-  try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
-  cloudSaveDays();
-  renderStreak();
-  mood("happy");
-  cheer(PRAISE);
-  if (page === "machine" && challenge && !scoreDone) { scoreDone = true; setTimeout(() => { if (page === "machine" && challenge) showBox(); }, 700); }
-  status((first ? "Giỏi quá! Hôm nay bạn đã giữ được chuỗi " + streakLength() + " ngày." : "Giỏi quá! Đọc lại xem máy nghe đúng chưa nhé.") + challengeResult());
+  if (page === "machine" && challenge && $("boxDlg").hidden && $("scoreDlg").hidden) { scoreDone = true; clearTimeout(boxTimer); boxTimer = setTimeout(() => { if (page === "machine" && challenge) { try { showBox(); } catch (e) { try { showScore(); } catch {} } } }, 700); }
+  let first = false;
+  try {
+    first = !days[dayKey(new Date())];
+    days[dayKey(new Date())] = (days[dayKey(new Date())] || 0) + 1;
+    try { localStorage.setItem("tts-days", JSON.stringify(days)); } catch {}
+    cloudSaveDays();
+    renderStreak();
+  } catch (e) { console.warn("streak", e); }
+  try { mood("happy"); cheer(PRAISE); } catch (e) { console.warn("cheer", e); }
+  status((first ? "Giỏi quá! Hôm nay bạn đã giữ được chuỗi " + streakLength() + " ngày." : "Giỏi quá! Đọc lại xem máy nghe đúng chưa nhé.") + (() => { try { return challengeResult(); } catch { return ""; } })());
 }
 $("rec").onclick = () => {
   if (prep) return prep.skip();
